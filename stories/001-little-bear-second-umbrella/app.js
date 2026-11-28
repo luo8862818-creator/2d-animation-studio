@@ -20,6 +20,8 @@
     const t = clamp(value, 0, 1);
     return t * t * (3 - 2 * t);
   };
+  const lerp = (a, b, p) => a + (b - a) * p;
+  const mix = (a, b, t) => lerp(a, b, smooth(t));
 
   function sample(frames, time) {
     if (time <= frames[0].t) return { ...frames[0] };
@@ -30,7 +32,7 @@
         const p = smooth((time - a.t) / (b.t - a.t));
         const value = { t: time };
         Object.keys(a).forEach((key) => {
-          if (key !== "t") value[key] = a[key] + (b[key] - a[key]) * p;
+          if (key !== "t") value[key] = lerp(a[key], b[key], p);
         });
         return value;
       }
@@ -38,65 +40,67 @@
     return { ...frames[frames.length - 1] };
   }
 
+  function setOpacity(id, value) {
+    const node = $(id);
+    if (node) node.setAttribute("opacity", String(clamp(value, 0, 1)));
+  }
+
+  function setTransform(id, value) {
+    const node = $(id);
+    if (node) node.setAttribute("transform", value);
+  }
+
+  function setAttr(id, name, value) {
+    const node = $(id);
+    if (node) node.setAttribute(name, String(value));
+  }
+
+  function formatTime(seconds) {
+    return "00:" + String(Math.floor(clamp(seconds, 0, DURATION))).padStart(2, "0");
+  }
+
   const cameraFrames = [
     { t: 0, x: 0, y: 0, s: 1 },
-    { t: 4.4, x: 0, y: 0, s: 1 },
-    { t: 5.4, x: -86, y: -45, s: 1.13 },
-    { t: 8.2, x: -145, y: -75, s: 1.22 },
-    { t: 11.2, x: -128, y: -66, s: 1.2 },
-    { t: 15.8, x: -128, y: -66, s: 1.2 },
-    { t: 17.8, x: 0, y: 0, s: 1 },
-    { t: 20.4, x: -160, y: -175, s: 1.16 },
-    { t: 25.8, x: -160, y: -175, s: 1.16 },
-    { t: 28, x: 0, y: 0, s: 1 },
-    { t: 30, x: 0, y: 0, s: 1 }
+    { t: 4.5, x: 0, y: 0, s: 1 },
+    { t: 6.0, x: -55, y: -18, s: 1.08 },
+    { t: 10.5, x: -55, y: -18, s: 1.08 },
+    { t: 14.5, x: -35, y: -12, s: 1.05 },
+    { t: 17.4, x: 0, y: 0, s: 1 },
+    { t: 18.5, x: 0, y: 0, s: 1 },
+    { t: 23.5, x: -65, y: -38, s: 1.1 },
+    { t: 30, x: -65, y: -38, s: 1.1 }
   ];
 
   const bearFrames = [
-    { t: 0, x: 250, y: 585, s: 0.82 },
-    { t: 4.5, x: 690, y: 585, s: 0.82 },
-    { t: 10.8, x: 690, y: 585, s: 0.82 },
-    { t: 12, x: 770, y: 585, s: 0.82 },
-    { t: 17.2, x: 770, y: 585, s: 0.82 },
-    { t: 20.2, x: 700, y: 585, s: 0.82 },
-    { t: 30, x: 700, y: 585, s: 0.82 }
+    { t: 0, x: 240, y: 590, s: 0.86 },
+    { t: 4.6, x: 570, y: 590, s: 0.86 },
+    { t: 17.5, x: 570, y: 590, s: 0.86 },
+    { t: 18.5, x: 520, y: 590, s: 0.86 },
+    { t: 24.7, x: 520, y: 590, s: 0.86 },
+    { t: 25.5, x: 490, y: 590, s: 0.86 },
+    { t: 30, x: 490, y: 590, s: 0.86 }
   ];
 
   const birdFrames = [
-    { t: 0, x: 1010, y: 580, s: 0.85 },
-    { t: 16.8, x: 1010, y: 580, s: 0.85 },
-    { t: 20.2, x: 1050, y: 566, s: 0.78 },
-    { t: 30, x: 1050, y: 566, s: 0.78 }
-  ];
-
-  const propFrames = [
-    { t: 0, x: 740, y: 465, r: 12, s: 0.82 },
-    { t: 8.1, x: 740, y: 465, r: 12, s: 0.82 },
-    { t: 11.5, x: 825, y: 465, r: 5, s: 0.82 },
-    { t: 13.8, x: 900, y: 470, r: 0, s: 0.82 },
-    { t: 16.4, x: 900, y: 470, r: 0, s: 0.82 },
-    { t: 17.2, x: 900, y: 470, r: 0, s: 0.82 }
-  ];
-
-  const handFrames = [
-    { t: 0, x: 760, y: 465 },
-    { t: 8.1, x: 760, y: 465 },
-    { t: 11.5, x: 835, y: 465 },
-    { t: 13.8, x: 900, y: 470 },
-    { t: 15.2, x: 900, y: 470 },
-    { t: 16.4, x: 780, y: 440 },
-    { t: 17.2, x: 780, y: 440 }
+    { t: 0, x: 870, y: 590, s: 0.86, r: 0 },
+    { t: 17.5, x: 870, y: 590, s: 0.86, r: 0 },
+    { t: 18.5, x: 1110, y: 465, s: 0.86, r: -7 },
+    { t: 21.5, x: 760, y: 445, s: 0.86, r: 0 },
+    { t: 23.5, x: 440, y: 570, s: 0.86, r: 7 },
+    { t: 30, x: 440, y: 570, s: 0.86, r: 0 }
   ];
 
   const captions = [
-    { start: 0, end: 4.2, text: "雨夜，小熊撑着黄色的伞，慢慢走在回家路上。" },
-    { start: 4.2, end: 7.4, text: "公交站旁，一只小鸟被雨淋得直发抖。" },
-    { start: 7.4, end: 10.2, text: "小熊看了看自己，又看了看背上的备用伞。" },
-    { start: 10.2, end: 15.8, text: "它把伞递过去，直到小鸟稳稳握住伞柄。" },
-    { start: 15.8, end: 18.5, text: "这一次，雨没有落在小鸟身上。" },
-    { start: 18.5, end: 21.3, text: "第二天清晨，小熊在门口发现了一份礼物。" },
-    { start: 21.3, end: 25.6, text: "一把小小的伞，和一张写着谢谢的纸条。" },
-    { start: 25.6, end: 30.1, text: "原来，善意会找到回家的路。" }
+    { start: 0, end: 4.4, text: "雨夜，小熊撑着黄色的伞，走过安静的街道。" },
+    { start: 4.4, end: 7.2, text: "公交站里，一只小鸟被冷雨淋得发抖。" },
+    { start: 7.2, end: 10.2, text: "小熊想了想，决定把备用伞送给它。" },
+    { start: 10.2, end: 13.5, text: "小熊伸出伞柄，小鸟用翅膀稳稳接住。" },
+    { start: 13.5, end: 17.5, text: "确认小鸟握紧后，小熊才轻轻松开手。" },
+    { start: 17.5, end: 19.2, text: "一夜过去。" },
+    { start: 19.2, end: 23.5, text: "第二天清晨，小鸟带着一份小礼物飞来。" },
+    { start: 23.5, end: 25.2, text: "它把小伞和感谢纸条，放在小熊家门口。" },
+    { start: 25.2, end: 27.6, text: "小熊弯下腰，读完纸条，露出了笑容。" },
+    { start: 27.6, end: 30.1, text: "原来，善意会找到回家的路。" }
   ];
 
   const rain = Array.from(svg.querySelectorAll("[data-rain]"));
@@ -106,110 +110,197 @@
   let startedAt = 0;
   let startOffset = 0;
 
-  function opacity(id, value) {
-    const node = $(id);
-    if (node) node.setAttribute("opacity", String(clamp(value, 0, 1)));
+  function bearHandPose(time, bear) {
+    const rest = { x: 38, y: -132 };
+    if (time < 7.4) return rest;
+    if (time < 8.6) {
+      return {
+        x: mix(38, 67, (time - 7.4) / 1.2),
+        y: mix(-132, -126, (time - 7.4) / 1.2)
+      };
+    }
+    if (time < 11.4) {
+      const p = smooth((time - 8.6) / 2.8);
+      const worldX = mix(bear.x + 67 * bear.s, 800, p);
+      const worldY = mix(bear.y - 126 * bear.s, 510, p);
+      return { x: (worldX - bear.x) / bear.s, y: (worldY - bear.y) / bear.s };
+    }
+    if (time < 12.8) return { x: (800 - bear.x) / bear.s, y: (510 - bear.y) / bear.s };
+    if (time < 14.0) {
+      return {
+        x: mix((800 - bear.x) / bear.s, 42, (time - 12.8) / 1.2),
+        y: mix((510 - bear.y) / bear.s, -138, (time - 12.8) / 1.2)
+      };
+    }
+    if (time >= 25.5 && time < 27.2) {
+      const p = smooth((time - 25.5) / 1.7);
+      const worldX = mix(bear.x + 42 * bear.s, 420, p);
+      const worldY = mix(bear.y - 138 * bear.s, 520, p);
+      return { x: (worldX - bear.x) / bear.s, y: (worldY - bear.y) / bear.s };
+    }
+    if (time >= 27.2 && time < 28.2) return { x: (420 - bear.x) / bear.s, y: (520 - bear.y) / bear.s };
+    if (time >= 28.2 && time < 29.2) {
+      return {
+        x: mix((420 - bear.x) / bear.s, 42, (time - 28.2) / 1),
+        y: mix((520 - bear.y) / bear.s, -138, (time - 28.2) / 1)
+      };
+    }
+    return rest;
   }
 
-  function transform(id, value) {
-    const node = $(id);
-    if (!node) return;
-    node.setAttribute("transform", value);
-  }
+  function umbrellaState(time, bear, bird) {
+    const back = { x: bear.x + 62 * bear.s, y: bear.y - 112 * bear.s, r: 22 };
+    const bearGrip = { x: bear.x + 67 * bear.s, y: bear.y - 126 * bear.s, r: 0 };
+    const shared = { x: 800, y: 510, r: 0 };
+    const birdGrip = { x: bird.x - 20, y: bird.y - 20, r: 0 };
 
-  function formatTime(seconds) {
-    const safe = Math.floor(clamp(seconds, 0, DURATION));
-    return "00:" + String(safe).padStart(2, "0");
-  }
-
-  function fade(time, start, end, from, to) {
-    if (time <= start) return from;
-    if (time >= end) return to;
-    return from + (to - from) * smooth((time - start) / (end - start));
+    if (time < 7.4) return { ...back, owner: "bear-back", open: 0 };
+    if (time < 8.6) {
+      const p = smooth((time - 7.4) / 1.2);
+      return { x: mix(back.x, bearGrip.x, p), y: mix(back.y, bearGrip.y, p), r: mix(back.r, bearGrip.r, p), owner: "bear-hand", open: 0 };
+    }
+    if (time < 11.4) {
+      const p = smooth((time - 8.6) / 2.8);
+      return { x: mix(bearGrip.x, shared.x, p), y: mix(bearGrip.y, shared.y, p), r: 0, owner: "bear-hand", open: 0 };
+    }
+    if (time < 12.2) return { ...shared, owner: "shared", open: 0 };
+    if (time < 13.0) return { ...shared, owner: "bird-hand", open: 0 };
+    if (time < 14.2) {
+      const p = smooth((time - 13.0) / 1.2);
+      return { x: mix(shared.x, birdGrip.x, p), y: mix(shared.y, birdGrip.y, p), r: 0, owner: "bird-hand", open: smooth((time - 13.4) / 0.8) };
+    }
+    return { ...birdGrip, owner: "bird-hand", open: 1 };
   }
 
   function renderAt(time) {
     currentTime = clamp(time, 0, DURATION);
-
     const camera = sample(cameraFrames, currentTime);
-    transform("camera", "translate(" + camera.x.toFixed(2) + " " + camera.y.toFixed(2) + ") scale(" + camera.s.toFixed(4) + ")");
+    setTransform("camera", "translate(" + camera.x.toFixed(2) + " " + camera.y.toFixed(2) + ") scale(" + camera.s.toFixed(4) + ")");
 
     const bear = sample(bearFrames, currentTime);
     const bird = sample(birdFrames, currentTime);
-    transform("bear-root", "translate(" + bear.x.toFixed(2) + " " + bear.y.toFixed(2) + ") scale(" + bear.s + ")");
-    transform("bird-root", "translate(" + bird.x.toFixed(2) + " " + bird.y.toFixed(2) + ") scale(" + bird.s + ")");
+    const walkIn = 1 - smooth(currentTime / 4.6);
+    const walkHome = smooth((currentTime - 24.7) / .8) * (1 - smooth((currentTime - 25.5) / .2));
+    const walkAmount = Math.max(walkIn, walkHome);
+    const walkPhase = currentTime * 10.5;
+    const legSwing = Math.sin(walkPhase) * 27 * walkAmount;
+    const bodyBob = Math.abs(Math.sin(walkPhase)) * 3.5 * walkAmount;
+    setTransform("bear-root", "translate(" + bear.x.toFixed(2) + " " + (bear.y - bodyBob).toFixed(2) + ") scale(" + bear.s + ")");
+    setTransform("bear-leg-back", "translate(-27 -62) rotate(" + (-legSwing).toFixed(2) + ")");
+    setTransform("bear-leg-front", "translate(24 -62) rotate(" + legSwing.toFixed(2) + ")");
+    setTransform("bear-body", "translate(0 " + bodyBob.toFixed(2) + ") rotate(" + (walkAmount * Math.sin(walkPhase) * 1.6).toFixed(2) + ")");
+    const headTurn = sample([
+      { t: 0, r: 0 }, { t: 4.6, r: 0 }, { t: 6.3, r: 11 },
+      { t: 8.5, r: 7 }, { t: 13.5, r: 1 }, { t: 17.5, r: 0 },
+      { t: 24.8, r: 0 }, { t: 26.1, r: 13 }, { t: 27.6, r: 10 },
+      { t: 28.5, r: -5 }, { t: 30, r: -4 }
+    ], currentTime).r;
+    setTransform("bear-head", "translate(0 -235) rotate(" + headTurn.toFixed(2) + ")");
 
-    const walkAmount = 1 - smooth((currentTime - 3.6) / 1.1);
-    const walkPhase = currentTime * 8.5;
-    const legSwing = Math.sin(walkPhase) * 22 * walkAmount;
-    transform("bear-leg-far", "translate(-27 -78) rotate(" + (-legSwing).toFixed(2) + ")");
-    transform("bear-leg-near", "translate(22 -78) rotate(" + legSwing.toFixed(2) + ")");
-    transform("bear-body", "translate(0 " + (Math.abs(Math.sin(walkPhase)) * 4.5 * walkAmount).toFixed(2) + ")");
-    transform("bear-head", "translate(0 -255) rotate(" + sample([
-      { t: 0, r: 0 }, { t: 4.5, r: 0 }, { t: 6.2, r: 13 },
-      { t: 8.5, r: 9 }, { t: 11.5, r: 2 }, { t: 17, r: 0 },
-      { t: 22, r: 10 }, { t: 26, r: 3 }, { t: 30, r: 0 }
-    ], currentTime).r.toFixed(2) + ")");
-
-    const birdShiver = currentTime < 14 ? Math.sin(currentTime * 17) * (1 - smooth((currentTime - 12.8) / 1.2)) * 3.5 : 0;
-    transform("bird-root", "translate(" + bird.x.toFixed(2) + " " + bird.y.toFixed(2) + ") rotate(" + birdShiver.toFixed(2) + ") scale(" + bird.s + ")");
-    const birdWingAngle = currentTime < 12.5 ? Math.sin(currentTime * 8) * 7 : (currentTime < 13.4 ? fade(currentTime, 12.5, 13.4, 7, -55) : (currentTime < 15.1 ? -55 : fade(currentTime, 15.1, 16.2, -55, 7)));
-    transform("bird-wing", "translate(-24 -50) rotate(" + birdWingAngle.toFixed(2) + ")");
-
-    const prop = sample(propFrames, currentTime);
-    transform("spare-prop", "translate(" + prop.x.toFixed(2) + " " + prop.y.toFixed(2) + ") rotate(" + prop.r.toFixed(2) + ") scale(" + prop.s + ")");
-    opacity("spare-back", 1 - fade(currentTime, 7.9, 8.35, 0, 1));
-    opacity("spare-prop", fade(currentTime, 8.0, 8.45, 0, 1) * (1 - fade(currentTime, 16.6, 17.3, 0, 1)));
-    opacity("folded-canopy", 1 - fade(currentTime, 13.1, 13.9, 0, 1));
-    opacity("open-canopy", fade(currentTime, 13.1, 13.9, 0, 1) * (1 - fade(currentTime, 17.4, 18.2, 0, 1)));
-
-    const hand = sample(handFrames, currentTime);
-    const shoulderX = bear.x + 42 * bear.s;
-    const shoulderY = bear.y - 174 * bear.s;
-    const controlX = shoulderX + (hand.x - shoulderX) * 0.52;
-    const controlY = shoulderY + (hand.y - shoulderY) * 0.22 - 10;
-    const armPath = $("bear-reach-path");
-    const armPaw = $("bear-reach-paw");
-    if (armPath) armPath.setAttribute("d", "M" + shoulderX.toFixed(2) + " " + shoulderY.toFixed(2) + " Q" + controlX.toFixed(2) + " " + controlY.toFixed(2) + " " + hand.x.toFixed(2) + " " + hand.y.toFixed(2));
-    if (armPaw) { armPaw.setAttribute("cx", String(hand.x)); armPaw.setAttribute("cy", String(hand.y)); }
-    opacity("bear-reach-arm", fade(currentTime, 8.0, 8.8, 0, 1) * (1 - fade(currentTime, 15.2, 16.35, 0, 1)));
-
-    const wingStartX = bird.x - 28 * bird.s;
-    const wingStartY = bird.y - 48 * bird.s;
-    const wingReach = fade(currentTime, 12.4, 13.4, 0, 1) * (1 - fade(currentTime, 15.2, 16.2, 0, 1));
-    const wingEndX = wingStartX + (900 - wingStartX) * wingReach;
-    const wingEndY = wingStartY + (470 - wingStartY) * wingReach;
-    const wingControlX = (wingStartX + wingEndX) / 2 - 10;
-    const wingControlY = Math.min(wingStartY, wingEndY) - 18;
-    const birdPath = $("bird-reach-path");
-    const birdPaw = $("bird-reach-paw");
-    if (birdPath) birdPath.setAttribute("d", "M" + wingStartX.toFixed(2) + " " + wingStartY.toFixed(2) + " Q" + wingControlX.toFixed(2) + " " + wingControlY.toFixed(2) + " " + wingEndX.toFixed(2) + " " + wingEndY.toFixed(2));
-    if (birdPaw) { birdPaw.setAttribute("cx", String(wingEndX)); birdPaw.setAttribute("cy", String(wingEndY)); }
-    opacity("bird-reach-wing", wingReach);
-
-    opacity("night-bg", 1 - fade(currentTime, 18.0, 19.6, 0, 1));
-    opacity("morning-bg", fade(currentTime, 18.0, 19.6, 0, 1));
-    opacity("rain-layer", 1 - fade(currentTime, 17.5, 19.0, 0, 1));
-    opacity("yellow-umbrella", 1 - fade(currentTime, 17.8, 18.7, 0, 1));
-    opacity("gift", fade(currentTime, 20.3, 21.2, 0, 1));
-    transform("gift", "translate(665 560) scale(" + fade(currentTime, 20.3, 21.2, 0.72, 1).toFixed(3) + ")");
-
-    const morningSmile = fade(currentTime, 21.2, 23.0, 0, 1);
-    opacity("bear-smile", morningSmile);
-    opacity("bear-eyes-open", 1);
-    opacity("bear-eyes-closed", 0);
-    opacity("bird-eye-open", 1);
-    opacity("bird-eye-closed", 0);
-
-    const blinkTimes = [3.1, 6.4, 9.6, 15.8, 22.4, 27.2];
-    const blinking = blinkTimes.some((point) => Math.abs(currentTime - point) < 0.075);
-    if (blinking) {
-      opacity("bear-eyes-open", 0);
-      opacity("bear-eyes-closed", 1);
+    const hand = bearHandPose(currentTime, bear);
+    const armPath = $("bear-arm-path");
+    const bearPaw = $("bear-paw");
+    if (armPath) {
+      const shoulderX = 38;
+      const shoulderY = -150;
+      const controlX = shoulderX + (hand.x - shoulderX) * .5;
+      const controlY = shoulderY + (hand.y - shoulderY) * .35 - 12;
+      armPath.setAttribute("d", "M" + shoulderX + " " + shoulderY + " Q" + controlX.toFixed(2) + " " + controlY.toFixed(2) + " " + hand.x.toFixed(2) + " " + hand.y.toFixed(2));
     }
-    if (Math.abs(currentTime - 16.8) < 0.09 || Math.abs(currentTime - 23.4) < 0.09) {
-      opacity("bird-eye-open", 0);
-      opacity("bird-eye-closed", 1);
+    if (bearPaw) {
+      bearPaw.setAttribute("cx", String(hand.x));
+      bearPaw.setAttribute("cy", String(hand.y));
+    }
+    setOpacity("bear-reach-arm", ((currentTime >= 7.4 && currentTime < 14.0) || (currentTime >= 25.5 && currentTime < 29.2)) ? 1 : 0);
+
+    const birdFlight = currentTime >= 18.5 && currentTime < 23.5;
+    const birdBob = birdFlight ? Math.sin(currentTime * 11) * 5 : Math.sin(currentTime * 4.2) * (currentTime < 13 ? 2.5 : 1);
+    const birdShiver = currentTime < 12.6 ? Math.sin(currentTime * 18) * (1 - smooth((currentTime - 11.5) / 1.1)) * 3.2 : 0;
+    setTransform("bird-root", "translate(" + bird.x.toFixed(2) + " " + (bird.y + birdBob).toFixed(2) + ") scale(-" + bird.s + " " + bird.s + ") rotate(" + (bird.r + birdShiver).toFixed(2) + ")");
+    const wingAngle = birdFlight ? Math.sin(currentTime * 18) * 28 : (currentTime < 13 ? Math.sin(currentTime * 8) * 7 : Math.sin(currentTime * 3) * 3);
+    setTransform("bird-wing", "translate(-24 -52) rotate(" + wingAngle.toFixed(2) + ")");
+
+    const umbrella = umbrellaState(currentTime, bear, bird);
+    setTransform("spare-umbrella", "translate(" + umbrella.x.toFixed(2) + " " + umbrella.y.toFixed(2) + ") rotate(" + umbrella.r.toFixed(2) + ") scale(.78)");
+    setAttr("spare-umbrella", "data-owner", umbrella.owner);
+    setOpacity("spare-umbrella", 1);
+    setOpacity("spare-folded", 1 - umbrella.open);
+    setOpacity("spare-open", umbrella.open);
+
+    const wingStart = { x: bird.x + 20 * bird.s, y: bird.y - 52 * bird.s };
+    const wingBlend = currentTime < 12.2
+      ? smooth((currentTime - 10.4) / 1.8)
+      : (currentTime < 13.0 ? 1 : 1 - smooth((currentTime - 14.0) / .7));
+    const wingEnd = {
+      x: mix(wingStart.x, umbrella.x, wingBlend),
+      y: mix(wingStart.y, umbrella.y, wingBlend)
+    };
+    const localStartX = (wingStart.x - bird.x) / (-bird.s);
+    const localStartY = (wingStart.y - bird.y) / bird.s;
+    const localEndX = (wingEnd.x - bird.x) / (-bird.s);
+    const localEndY = (wingEnd.y - bird.y) / bird.s;
+    const birdArmPath = $("bird-arm-path");
+    const birdPaw = $("bird-paw");
+    if (birdArmPath) {
+      const cx = (localStartX + localEndX) / 2 + 12;
+      const cy = Math.min(localStartY, localEndY) - 16;
+      birdArmPath.setAttribute("d", "M" + localStartX.toFixed(2) + " " + localStartY.toFixed(2) + " Q" + cx.toFixed(2) + " " + cy.toFixed(2) + " " + localEndX.toFixed(2) + " " + localEndY.toFixed(2));
+    }
+    if (birdPaw) {
+      birdPaw.setAttribute("cx", localEndX.toFixed(2));
+      birdPaw.setAttribute("cy", localEndY.toFixed(2));
+    }
+    setOpacity("bird-reach-arm", currentTime >= 10.4 && currentTime < 14.8 ? 1 : 0);
+
+    const yellowFold = smooth((currentTime - 17.8) / 1.2);
+    setTransform("yellow-umbrella", "translate(" + mix(0, 78, yellowFold).toFixed(2) + " " + mix(-155, -18, yellowFold).toFixed(2) + ") rotate(" + mix(0, 22, yellowFold).toFixed(2) + ") scale(" + mix(1, .58, yellowFold).toFixed(3) + ")");
+    setOpacity("yellow-open", 1 - yellowFold);
+    setOpacity("yellow-folded", yellowFold);
+
+    const nightAmount = 1 - smooth((currentTime - 17.8) / 1.0);
+    const morningAmount = smooth((currentTime - 18.0) / 1.1);
+    setOpacity("night-bg", nightAmount);
+    setOpacity("morning-bg", morningAmount);
+    setOpacity("rain-layer", 1 - smooth((currentTime - 17.2) / .8));
+    setOpacity("time-transition", Math.max(
+      smooth((currentTime - 17.6) / .45) * (1 - smooth((currentTime - 18.35) / .55)),
+      0
+    ));
+
+    const giftPosition = currentTime < 23.5
+      ? { x: bird.x - 48, y: bird.y - 10 }
+      : {
+          x: mix(bird.x - 48, 360, (currentTime - 23.5) / .9),
+          y: mix(bird.y - 10, 590, (currentTime - 23.5) / .9)
+        };
+    setTransform("gift", "translate(" + giftPosition.x.toFixed(2) + " " + giftPosition.y.toFixed(2) + ")");
+    setOpacity("gift", smooth((currentTime - 19.0) / .45));
+    setOpacity("gift-string", currentTime >= 19.0 && currentTime < 24.25 ? 1 : 0);
+    const stringPath = $("gift-string-path");
+    if (stringPath) {
+      const beakX = bird.x - 43 * bird.s;
+      const beakY = bird.y - 72 * bird.s + birdBob;
+      const giftX = giftPosition.x - 3;
+      const giftY = giftPosition.y - 25;
+      stringPath.setAttribute("d", "M" + beakX.toFixed(2) + " " + beakY.toFixed(2) + " Q" + ((beakX + giftX) / 2).toFixed(2) + " " + ((beakY + giftY) / 2 - 8).toFixed(2) + " " + giftX.toFixed(2) + " " + giftY.toFixed(2));
+    }
+
+    const noteLift = smooth((currentTime - 26.0) / .8) * (1 - smooth((currentTime - 28.3) / .5));
+    setTransform("thank-note", "translate(" + (55 + 12 * noteLift).toFixed(2) + " " + (-8 - 62 * noteLift).toFixed(2) + ") rotate(" + (-5 - 2 * noteLift).toFixed(2) + ")");
+    setTransform("bear-mouth", currentTime >= 27.2 ? "translate(0 0) scale(1.15 1.3)" : "translate(0 0)");
+    setOpacity("bear-eyes-open", 1);
+    setOpacity("bear-eyes-closed", 0);
+    setOpacity("bird-eye-open", 1);
+    setOpacity("bird-eye-closed", 0);
+    const bearBlink = [2.8, 6.1, 9.4, 15.7, 22.1, 27.9].some((point) => Math.abs(currentTime - point) < .075);
+    const birdBlink = [7.0, 14.8, 24.8, 29.0].some((point) => Math.abs(currentTime - point) < .08);
+    if (bearBlink) {
+      setOpacity("bear-eyes-open", 0);
+      setOpacity("bear-eyes-closed", 1);
+    }
+    if (birdBlink) {
+      setOpacity("bird-eye-open", 0);
+      setOpacity("bird-eye-closed", 1);
     }
 
     rain.forEach((drop) => {
@@ -225,15 +316,42 @@
     const ripplePulse = (currentTime * 1.15) % 1;
     const rippleOne = $("ripple-one");
     const rippleTwo = $("ripple-two");
-    if (rippleOne) { rippleOne.setAttribute("rx", String(18 + ripplePulse * 26)); rippleOne.setAttribute("opacity", String(0.42 * (1 - ripplePulse))); }
-    const rippleTwoPulse = (ripplePulse + 0.45) % 1;
-    if (rippleTwo) { rippleTwo.setAttribute("rx", String(12 + rippleTwoPulse * 24)); rippleTwo.setAttribute("opacity", String(0.36 * (1 - rippleTwoPulse))); }
+    if (rippleOne) {
+      rippleOne.setAttribute("rx", String(18 + ripplePulse * 26));
+      rippleOne.setAttribute("opacity", String(.42 * (1 - ripplePulse)));
+    }
+    const rippleTwoPulse = (ripplePulse + .45) % 1;
+    if (rippleTwo) {
+      rippleTwo.setAttribute("rx", String(12 + rippleTwoPulse * 24));
+      rippleTwo.setAttribute("opacity", String(.36 * (1 - rippleTwoPulse)));
+    }
 
     const line = captions.find((item) => currentTime >= item.start && currentTime < item.end);
     if (caption) caption.textContent = line ? line.text : captions[captions.length - 1].text;
     if (timeline) timeline.value = String(currentTime);
     if (currentTimeLabel) currentTimeLabel.textContent = formatTime(currentTime);
     if (totalTimeLabel) totalTimeLabel.textContent = formatTime(DURATION);
+  }
+
+  function getAnimationState(time) {
+    const t = clamp(time, 0, DURATION);
+    const bear = sample(bearFrames, t);
+    const bird = sample(birdFrames, t);
+    const umbrella = umbrellaState(t, bear, bird);
+    const giftPlaced = t >= 24.4;
+    return {
+      time: t,
+      bear: { x: bear.x, y: bear.y },
+      bird: { x: bird.x, y: bird.y },
+      birdInsideShelter: t < 17.5 && bird.x >= 700 && bird.x <= 1025,
+      umbrellaOwner: umbrella.owner,
+      umbrellaVisible: true,
+      yellowUmbrellaVisible: true,
+      umbrellaOpen: umbrella.open >= .95,
+      giftOwner: giftPlaced ? "doorstep" : (t >= 19 ? "bird" : "none"),
+      giftPosition: giftPlaced ? { x: 360, y: 590 } : { x: bird.x - 48, y: bird.y - 10 },
+      noteReadable: t >= 26.8
+    };
   }
 
   function setButtonState(isPlaying) {
@@ -274,9 +392,7 @@
   }
 
   function pause() {
-    if (playing) {
-      renderAt(startOffset + (performance.now() - startedAt) / 1000);
-    }
+    if (playing) renderAt(startOffset + (performance.now() - startedAt) / 1000);
     stop();
   }
 
@@ -305,6 +421,7 @@
   });
 
   window.renderAt = renderAt;
+  window.getAnimationState = getAnimationState;
   window.animationDuration = DURATION;
   window.animationFps = FPS;
 
