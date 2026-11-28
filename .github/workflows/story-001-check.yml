@@ -1,0 +1,56 @@
+name: Story 001 browser check
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "stories/001-little-bear-second-umbrella/**"
+      - ".github/workflows/story-001-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Install Playwright
+        working-directory: stories/001-little-bear-second-umbrella
+        run: npm install --no-save playwright
+
+      - name: Install Chromium
+        working-directory: stories/001-little-bear-second-umbrella
+        run: npx playwright install --with-deps chromium
+
+      - name: Export deterministic MP4
+        working-directory: stories/001-little-bear-second-umbrella
+        run: node tools/export-video.mjs
+
+      - name: Verify browser playback and timeline
+        working-directory: stories/001-little-bear-second-umbrella
+        run: node tools/verify-browser.mjs
+
+      - name: Upload preview and QA screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: little-bear-second-umbrella-preview
+          path: |
+            stories/001-little-bear-second-umbrella/renders/little-bear-second-umbrella.mp4
+            stories/001-little-bear-second-umbrella/renders/qa/*.png
+          if-no-files-found: error
+          retention-days: 14
