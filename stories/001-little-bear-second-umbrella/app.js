@@ -113,15 +113,17 @@
   function bearHandPose(time, bear) {
     const rest = { x: 38, y: -132 };
     if (time < 7.4) return rest;
-    if (time < 8.6) {
-      return {
-        x: mix(38, 67, (time - 7.4) / 1.2),
-        y: mix(-132, -126, (time - 7.4) / 1.2)
-      };
+    if (time < 8.2) {
+      const p = (time - 7.4) / .8;
+      return { x: mix(38, -60, p), y: mix(-132, -135, p) };
+    }
+    if (time < 9.2) {
+      const p = (time - 8.2) / 1.0;
+      return { x: mix(-60, 67, p), y: mix(-135, -126, p) };
     }
     if (time < 11.4) {
-      const p = smooth((time - 8.6) / 2.8);
-      const worldX = mix(bear.x + 67 * bear.s, 800, p);
+      const p = smooth((time - 9.2) / 2.2);
+      const worldX = mix(bear.x + 67 * bear.s, 790, p);
       const worldY = mix(bear.y - 126 * bear.s, 510, p);
       return { x: (worldX - bear.x) / bear.s, y: (worldY - bear.y) / bear.s };
     }
@@ -149,25 +151,29 @@
   }
 
   function umbrellaState(time, bear, bird) {
-    const back = { x: bear.x + 62 * bear.s, y: bear.y - 112 * bear.s, r: 22 };
+    const back = { x: bear.x - 62 * bear.s, y: bear.y - 135 * bear.s, r: -18 };
+    const backGrip = { x: bear.x - 60 * bear.s, y: bear.y - 135 * bear.s, r: -18 };
     const bearGrip = { x: bear.x + 67 * bear.s, y: bear.y - 126 * bear.s, r: 0 };
     const shared = { x: 790, y: 510, r: 0 };
     const birdGrip = { x: bird.x - 20, y: bird.y - 20, r: 0 };
 
     if (time < 7.4) return { ...back, owner: "bear-back", open: 0 };
-    if (time < 8.6) {
-      const p = smooth((time - 7.4) / 1.2);
-      return { x: mix(back.x, bearGrip.x, p), y: mix(back.y, bearGrip.y, p), r: mix(back.r, bearGrip.r, p), owner: "bear-hand", open: 0 };
+    if (time < 8.2) {
+      const p = smooth((time - 7.4) / .8);
+      return { x: mix(back.x, backGrip.x, p), y: mix(back.y, backGrip.y, p), r: -18, owner: "bear-hand", open: 0 };
+    }
+    if (time < 9.2) {
+      const p = smooth((time - 8.2) / 1.0);
+      return { x: mix(backGrip.x, bearGrip.x, p), y: mix(backGrip.y, bearGrip.y, p), r: mix(-18, 0, p), owner: "bear-hand", open: 0 };
     }
     if (time < 11.4) {
-      const p = smooth((time - 8.6) / 2.8);
+      const p = smooth((time - 9.2) / 2.2);
       return { x: mix(bearGrip.x, shared.x, p), y: mix(bearGrip.y, shared.y, p), r: 0, owner: "bear-hand", open: 0 };
     }
-    if (time < 12.2) return { ...shared, owner: "shared", open: 0 };
-    if (time < 13.0) return { ...shared, owner: "bird-hand", open: 0 };
+    if (time < 12.8) return { ...shared, owner: "shared", open: 0 };
     if (time < 14.2) {
-      const p = smooth((time - 13.0) / 1.2);
-      return { x: mix(shared.x, birdGrip.x, p), y: mix(shared.y, birdGrip.y, p), r: 0, owner: "bird-hand", open: smooth((time - 13.4) / 0.8) };
+      const p = smooth((time - 12.8) / 1.4);
+      return { x: mix(shared.x, birdGrip.x, p), y: mix(shared.y, birdGrip.y, p), r: 0, owner: "bird-hand", open: smooth((time - 13.4) / .8) };
     }
     return { ...birdGrip, owner: "bird-hand", open: 1 };
   }
@@ -230,9 +236,7 @@
     setOpacity("spare-open", umbrella.open);
 
     const wingStart = { x: bird.x + 20 * bird.s, y: bird.y + birdBob - 52 * bird.s };
-    const wingBlend = currentTime < 12.2
-      ? smooth((currentTime - 10.4) / 1.8)
-      : (currentTime < 13.0 ? 1 : 1 - smooth((currentTime - 14.0) / .7));
+    const wingBlend = smooth((currentTime - 10.4) / 1.0);
     const wingEnd = {
       x: mix(wingStart.x, umbrella.x, wingBlend),
       y: mix(wingStart.y, umbrella.y, wingBlend)
@@ -251,7 +255,9 @@
     setOpacity("bird-reach-arm", currentTime >= 10.4 ? 1 : 0);
 
     const yellowFold = smooth((currentTime - 17.8) / 1.2);
-    setTransform("yellow-umbrella", "translate(" + mix(0, 78, yellowFold).toFixed(2) + " " + mix(-155, -18, yellowFold).toFixed(2) + ") rotate(" + mix(0, 22, yellowFold).toFixed(2) + ") scale(" + mix(1, .58, yellowFold).toFixed(3) + ")");
+    const yellowUmbrellaTransform = "translate(" + mix(0, 78, yellowFold).toFixed(2) + " " + mix(-155, -18, yellowFold).toFixed(2) + ") rotate(" + mix(0, 22, yellowFold).toFixed(2) + ") scale(" + mix(1, .58, yellowFold).toFixed(3) + ")";
+    setTransform("yellow-umbrella", yellowUmbrellaTransform);
+    setTransform("bear-umbrella-arm", yellowUmbrellaTransform);
     setOpacity("yellow-open", 1 - yellowFold);
     setOpacity("yellow-folded", yellowFold);
 
