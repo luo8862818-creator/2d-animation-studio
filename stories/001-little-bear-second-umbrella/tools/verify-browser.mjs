@@ -97,8 +97,11 @@ try {
   if (Number(await exportPage.locator("#spare-umbrella").getAttribute("opacity")) < .99) {
     throw new Error("Borrowed umbrella is hidden after the overnight transition");
   }
-  if (Number(await exportPage.locator("#yellow-umbrella").getAttribute("opacity")) < .99) {
-    throw new Error("Bear's yellow umbrella group is hidden");
+  if (Number(await exportPage.locator("#yellow-folded").getAttribute("opacity")) < .99) {
+    throw new Error("Bear's yellow umbrella did not fold and remain beside the bear");
+  }
+  if (Number(await exportPage.locator("#bear-reach-arm").getAttribute("opacity")) > .01) {
+    throw new Error("Bear's hand is still stretched out after the umbrella handoff");
   }
 
   const giftState = await exportPage.evaluate(() => window.getAnimationState(25));
@@ -108,6 +111,7 @@ try {
   }
   const endingState = await exportPage.evaluate(() => window.getAnimationState(29));
   if (!endingState.noteReadable) throw new Error("Thank-you note was not readable in the ending");
+  if (endingState.bird.x - endingState.bear.x < 180) throw new Error("Bird and bear overlap in the final composition");
 
   await playerPage.locator("#play-button").click();
   await playerPage.waitForTimeout(120);
