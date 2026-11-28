@@ -69,4 +69,5 @@ if (result.status !== 0) {
   throw new Error("FFmpeg exited with status " + result.status);
 }
 
+await rm(framesDir, { recursive: true, force: true });
 process.stdout.write("Exported: " + outputPath + "\n");
