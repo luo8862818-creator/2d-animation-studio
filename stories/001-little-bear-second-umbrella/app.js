@@ -73,12 +73,12 @@
 
   const bearFrames = [
     { t: 0, x: 240, y: 590, s: 0.86 },
-    { t: 4.6, x: 570, y: 590, s: 0.86 },
-    { t: 17.5, x: 570, y: 590, s: 0.86 },
-    { t: 18.5, x: 520, y: 590, s: 0.86 },
-    { t: 24.7, x: 520, y: 590, s: 0.86 },
-    { t: 25.5, x: 490, y: 590, s: 0.86 },
-    { t: 30, x: 490, y: 590, s: 0.86 }
+    { t: 4.6, x: 620, y: 590, s: 0.86 },
+    { t: 17.5, x: 620, y: 590, s: 0.86 },
+    { t: 18.5, x: 480, y: 590, s: 0.86 },
+    { t: 24.7, x: 480, y: 590, s: 0.86 },
+    { t: 25.5, x: 480, y: 590, s: 0.86 },
+    { t: 30, x: 480, y: 590, s: 0.86 }
   ];
 
   const birdFrames = [
@@ -87,7 +87,9 @@
     { t: 18.5, x: 1110, y: 465, s: 0.86, r: -7 },
     { t: 21.5, x: 760, y: 445, s: 0.86, r: 0 },
     { t: 23.5, x: 440, y: 570, s: 0.86, r: 7 },
-    { t: 30, x: 440, y: 570, s: 0.86, r: 0 }
+    { t: 24.4, x: 440, y: 570, s: 0.86, r: 7 },
+    { t: 25.5, x: 720, y: 570, s: 0.86, r: 0 },
+    { t: 30, x: 720, y: 570, s: 0.86, r: 0 }
   ];
 
   const captions = [
@@ -134,19 +136,6 @@
         y: mix((510 - bear.y) / bear.s, -138, (time - 12.8) / 1.2)
       };
     }
-    if (time >= 25.5 && time < 27.2) {
-      const p = smooth((time - 25.5) / 1.7);
-      const worldX = mix(bear.x + 42 * bear.s, 420, p);
-      const worldY = mix(bear.y - 138 * bear.s, 520, p);
-      return { x: (worldX - bear.x) / bear.s, y: (worldY - bear.y) / bear.s };
-    }
-    if (time >= 27.2 && time < 28.2) return { x: (420 - bear.x) / bear.s, y: (520 - bear.y) / bear.s };
-    if (time >= 28.2 && time < 29.2) {
-      return {
-        x: mix((420 - bear.x) / bear.s, 42, (time - 28.2) / 1),
-        y: mix((520 - bear.y) / bear.s, -138, (time - 28.2) / 1)
-      };
-    }
     return rest;
   }
 
@@ -186,21 +175,21 @@
     const bear = sample(bearFrames, currentTime);
     const bird = sample(birdFrames, currentTime);
     const walkIn = 1 - smooth(currentTime / 4.6);
-    const walkHome = smooth((currentTime - 24.7) / .8) * (1 - smooth((currentTime - 25.5) / .2));
-    const walkAmount = Math.max(walkIn, walkHome);
+    const walkAmount = walkIn;
     const walkPhase = currentTime * 10.5;
     const legSwing = Math.sin(walkPhase) * 27 * walkAmount;
     const bodyBob = Math.abs(Math.sin(walkPhase)) * 3.5 * walkAmount;
     setTransform("bear-root", "translate(" + bear.x.toFixed(2) + " " + bear.y.toFixed(2) + ") scale(" + bear.s + ")");
     setTransform("bear-leg-back", "translate(-27 -62) rotate(" + (-legSwing).toFixed(2) + ")");
     setTransform("bear-leg-front", "translate(24 -62) rotate(" + legSwing.toFixed(2) + ")");
-    setTransform("bear-body", "translate(0 " + (-bodyBob).toFixed(2) + ") rotate(" + (walkAmount * Math.sin(walkPhase) * 1.6).toFixed(2) + ")");
+    const readingLean = smooth((currentTime - 25.0) / .5) * (1 - smooth((currentTime - 27.3) / .5));
+    setTransform("bear-body", "translate(0 " + (-bodyBob).toFixed(2) + ") rotate(" + (walkAmount * Math.sin(walkPhase) * 1.6 - readingLean * 5).toFixed(2) + ")");
     setTransform("bear-arm-rest", "translate(0 " + (-bodyBob).toFixed(2) + ") rotate(" + (-legSwing * .45).toFixed(2) + " -45 -155)");
     const headTurn = sample([
       { t: 0, r: 0 }, { t: 4.6, r: 0 }, { t: 6.3, r: 11 },
       { t: 8.5, r: 7 }, { t: 13.5, r: 1 }, { t: 17.5, r: 0 },
-      { t: 24.8, r: 0 }, { t: 26.1, r: 13 }, { t: 27.6, r: 10 },
-      { t: 28.5, r: -5 }, { t: 30, r: -4 }
+      { t: 24.8, r: 0 }, { t: 26.1, r: -15 }, { t: 27.6, r: -13 },
+      { t: 28.5, r: 7 }, { t: 30, r: 6 }
     ], currentTime).r;
     setTransform("bear-head", "translate(0 " + (-235 - bodyBob).toFixed(2) + ") rotate(" + headTurn.toFixed(2) + ")");
 
@@ -218,9 +207,9 @@
       bearPaw.setAttribute("cx", String(hand.x));
       bearPaw.setAttribute("cy", String(hand.y));
     }
-    setOpacity("bear-reach-arm", ((currentTime >= 7.4 && currentTime < 14.0) || (currentTime >= 25.5 && currentTime < 29.2)) ? 1 : 0);
+    setOpacity("bear-reach-arm", currentTime >= 7.4 && currentTime < 14.0 ? 1 : 0);
 
-    const birdFlight = currentTime >= 18.5 && currentTime < 23.5;
+    const birdFlight = (currentTime >= 18.5 && currentTime < 23.5) || (currentTime >= 24.4 && currentTime < 25.5);
     const birdBob = birdFlight ? Math.sin(currentTime * 11) * 5 : Math.sin(currentTime * 4.2) * (currentTime < 13 ? 2.5 : 1);
     const birdShiver = currentTime < 12.6 ? Math.sin(currentTime * 18) * (1 - smooth((currentTime - 11.5) / 1.1)) * 3.2 : 0;
     setTransform("bird-root", "translate(" + bird.x.toFixed(2) + " " + (bird.y + birdBob).toFixed(2) + ") scale(-" + bird.s + " " + bird.s + ") rotate(" + (bird.r + birdShiver).toFixed(2) + ")");
@@ -289,8 +278,7 @@
       stringPath.setAttribute("d", "M" + beakX.toFixed(2) + " " + beakY.toFixed(2) + " Q" + ((beakX + giftX) / 2).toFixed(2) + " " + ((beakY + giftY) / 2 - 8).toFixed(2) + " " + giftX.toFixed(2) + " " + giftY.toFixed(2));
     }
 
-    const noteLift = smooth((currentTime - 26.0) / .8) * (1 - smooth((currentTime - 28.3) / .5));
-    setTransform("thank-note", "translate(" + (55 + 12 * noteLift).toFixed(2) + " " + (-8 - 62 * noteLift).toFixed(2) + ") rotate(" + (-5 - 2 * noteLift).toFixed(2) + ")");
+    setTransform("thank-note", "translate(55 -8) rotate(-5)");
     setAttr("bear-mouth", "d", currentTime >= 27.2 ? "M10 35 Q28 59 46 35" : "M12 39 Q28 49 42 38");
     setOpacity("bear-eyes-open", 1);
     setOpacity("bear-eyes-closed", 0);
@@ -354,7 +342,7 @@
       umbrellaOpen: umbrella.open >= .95,
       giftOwner: giftPlaced ? "doorstep" : (t >= 19 ? "bird" : "none"),
       giftPosition: giftPlaced ? { x: 360, y: 590 } : { x: bird.x - 48, y: bird.y - 10 },
-      noteReadable: t >= 26.8
+      noteReadable: t >= 25.5
     };
   }
 
