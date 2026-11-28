@@ -8,7 +8,7 @@
 
 ## 当前故事
 
-- [001 · 小熊的第二把伞](stories/001-little-bear-second-umbrella/README.md)：16:9、约 24 秒，原生 SVG + CSS + JavaScript。
+- [001 · 小熊的第二把伞](stories/001-little-bear-second-umbrella/README.md)：16:9、约 30 秒，SVG + JavaScript 关键帧时间轴。
 
 ## 目录结构
 
