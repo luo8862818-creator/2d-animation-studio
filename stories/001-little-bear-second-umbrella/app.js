@@ -46,8 +46,8 @@
     { t: 11.2, x: -128, y: -66, s: 1.2 },
     { t: 15.8, x: -128, y: -66, s: 1.2 },
     { t: 17.8, x: 0, y: 0, s: 1 },
-    { t: 20.4, x: -110, y: -65, s: 1.16 },
-    { t: 25.8, x: -110, y: -65, s: 1.16 },
+    { t: 20.4, x: -160, y: -175, s: 1.16 },
+    { t: 25.8, x: -160, y: -175, s: 1.16 },
     { t: 28, x: 0, y: 0, s: 1 },
     { t: 30, x: 0, y: 0, s: 1 }
   ];
@@ -153,7 +153,8 @@
 
     const birdShiver = currentTime < 14 ? Math.sin(currentTime * 17) * (1 - smooth((currentTime - 12.8) / 1.2)) * 3.5 : 0;
     transform("bird-root", "translate(" + bird.x.toFixed(2) + " " + bird.y.toFixed(2) + ") rotate(" + birdShiver.toFixed(2) + ") scale(" + bird.s + ")");
-    transform("bird-wing", "translate(-24 -50) rotate(" + (currentTime < 12.5 ? Math.sin(currentTime * 8) * 7 : fade(currentTime, 12.5, 13.4, 7, -55) + fade(currentTime, 15.1, 16.2, -55, 7)).toFixed(2) + ")");
+    const birdWingAngle = currentTime < 12.5 ? Math.sin(currentTime * 8) * 7 : (currentTime < 13.4 ? fade(currentTime, 12.5, 13.4, 7, -55) : (currentTime < 15.1 ? -55 : fade(currentTime, 15.1, 16.2, -55, 7)));
+    transform("bird-wing", "translate(-24 -50) rotate(" + birdWingAngle.toFixed(2) + ")");
 
     const prop = sample(propFrames, currentTime);
     transform("spare-prop", "translate(" + prop.x.toFixed(2) + " " + prop.y.toFixed(2) + ") rotate(" + prop.r.toFixed(2) + ") scale(" + prop.s + ")");
