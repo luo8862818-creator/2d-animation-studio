@@ -55,8 +55,9 @@ try {
     { time: 18.7, label: "10-night-to-morning" },
     { time: 21.5, label: "11-bird-arrives-with-gift" },
     { time: 24.5, label: "12-gift-at-doorstep" },
-    { time: 27.2, label: "13-bear-reads-note" },
-    { time: 29.8, label: "14-emotional-ending" }
+    { time: 26.8, label: "13-bird-steps-back" },
+    { time: 27.2, label: "14-bear-reads-note" },
+    { time: 29.8, label: "15-emotional-ending" }
   ];
 
   for (const item of checkpoints) {
@@ -87,6 +88,9 @@ try {
     if (state.umbrellaOwner !== expected) {
       throw new Error("Umbrella owner at " + time + "s: expected " + expected + ", got " + state.umbrellaOwner);
     }
+    await exportPage.evaluate((value) => window.renderAt(value), time);
+    const domOwner = await exportPage.locator("#spare-umbrella").getAttribute("data-owner");
+    if (domOwner !== expected) throw new Error("Rendered umbrella owner mismatch at " + time + "s");
   }
 
   await exportPage.evaluate((time) => window.renderAt(time), 14.8);
