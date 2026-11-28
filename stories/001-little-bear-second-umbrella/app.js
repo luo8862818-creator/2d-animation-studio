@@ -125,10 +125,10 @@
       const worldY = mix(bear.y - 126 * bear.s, 510, p);
       return { x: (worldX - bear.x) / bear.s, y: (worldY - bear.y) / bear.s };
     }
-    if (time < 12.8) return { x: (800 - bear.x) / bear.s, y: (510 - bear.y) / bear.s };
+    if (time < 12.8) return { x: (790 - bear.x) / bear.s, y: (510 - bear.y) / bear.s };
     if (time < 14.0) {
       return {
-        x: mix((800 - bear.x) / bear.s, 42, (time - 12.8) / 1.2),
+        x: mix((790 - bear.x) / bear.s, 42, (time - 12.8) / 1.2),
         y: mix((510 - bear.y) / bear.s, -138, (time - 12.8) / 1.2)
       };
     }
@@ -151,7 +151,7 @@
   function umbrellaState(time, bear, bird) {
     const back = { x: bear.x + 62 * bear.s, y: bear.y - 112 * bear.s, r: 22 };
     const bearGrip = { x: bear.x + 67 * bear.s, y: bear.y - 126 * bear.s, r: 0 };
-    const shared = { x: 800, y: 510, r: 0 };
+    const shared = { x: 790, y: 510, r: 0 };
     const birdGrip = { x: bird.x - 20, y: bird.y - 20, r: 0 };
 
     if (time < 7.4) return { ...back, owner: "bear-back", open: 0 };
@@ -185,24 +185,25 @@
     const walkPhase = currentTime * 10.5;
     const legSwing = Math.sin(walkPhase) * 27 * walkAmount;
     const bodyBob = Math.abs(Math.sin(walkPhase)) * 3.5 * walkAmount;
-    setTransform("bear-root", "translate(" + bear.x.toFixed(2) + " " + (bear.y - bodyBob).toFixed(2) + ") scale(" + bear.s + ")");
+    setTransform("bear-root", "translate(" + bear.x.toFixed(2) + " " + bear.y.toFixed(2) + ") scale(" + bear.s + ")");
     setTransform("bear-leg-back", "translate(-27 -62) rotate(" + (-legSwing).toFixed(2) + ")");
     setTransform("bear-leg-front", "translate(24 -62) rotate(" + legSwing.toFixed(2) + ")");
-    setTransform("bear-body", "translate(0 " + bodyBob.toFixed(2) + ") rotate(" + (walkAmount * Math.sin(walkPhase) * 1.6).toFixed(2) + ")");
+    setTransform("bear-body", "translate(0 " + (-bodyBob).toFixed(2) + ") rotate(" + (walkAmount * Math.sin(walkPhase) * 1.6).toFixed(2) + ")");
+    setTransform("bear-arm-rest", "translate(0 " + (-bodyBob).toFixed(2) + ") rotate(" + (-legSwing * .45).toFixed(2) + " -45 -155)");
     const headTurn = sample([
       { t: 0, r: 0 }, { t: 4.6, r: 0 }, { t: 6.3, r: 11 },
       { t: 8.5, r: 7 }, { t: 13.5, r: 1 }, { t: 17.5, r: 0 },
       { t: 24.8, r: 0 }, { t: 26.1, r: 13 }, { t: 27.6, r: 10 },
       { t: 28.5, r: -5 }, { t: 30, r: -4 }
     ], currentTime).r;
-    setTransform("bear-head", "translate(0 -235) rotate(" + headTurn.toFixed(2) + ")");
+    setTransform("bear-head", "translate(0 " + (-235 - bodyBob).toFixed(2) + ") rotate(" + headTurn.toFixed(2) + ")");
 
     const hand = bearHandPose(currentTime, bear);
     const armPath = $("bear-arm-path");
     const bearPaw = $("bear-paw");
     if (armPath) {
       const shoulderX = 38;
-      const shoulderY = -150;
+      const shoulderY = -150 - bodyBob;
       const controlX = shoulderX + (hand.x - shoulderX) * .5;
       const controlY = shoulderY + (hand.y - shoulderY) * .35 - 12;
       armPath.setAttribute("d", "M" + shoulderX + " " + shoulderY + " Q" + controlX.toFixed(2) + " " + controlY.toFixed(2) + " " + hand.x.toFixed(2) + " " + hand.y.toFixed(2));
@@ -220,14 +221,15 @@
     const wingAngle = birdFlight ? Math.sin(currentTime * 18) * 28 : (currentTime < 13 ? Math.sin(currentTime * 8) * 7 : Math.sin(currentTime * 3) * 3);
     setTransform("bird-wing", "translate(-24 -52) rotate(" + wingAngle.toFixed(2) + ")");
 
-    const umbrella = umbrellaState(currentTime, bear, bird);
+    const birdPose = { ...bird, y: bird.y + birdBob };
+    const umbrella = umbrellaState(currentTime, bear, birdPose);
     setTransform("spare-umbrella", "translate(" + umbrella.x.toFixed(2) + " " + umbrella.y.toFixed(2) + ") rotate(" + umbrella.r.toFixed(2) + ") scale(.78)");
     setAttr("spare-umbrella", "data-owner", umbrella.owner);
     setOpacity("spare-umbrella", 1);
     setOpacity("spare-folded", 1 - umbrella.open);
     setOpacity("spare-open", umbrella.open);
 
-    const wingStart = { x: bird.x + 20 * bird.s, y: bird.y - 52 * bird.s };
+    const wingStart = { x: bird.x + 20 * bird.s, y: bird.y + birdBob - 52 * bird.s };
     const wingBlend = currentTime < 12.2
       ? smooth((currentTime - 10.4) / 1.8)
       : (currentTime < 13.0 ? 1 : 1 - smooth((currentTime - 14.0) / .7));
@@ -235,22 +237,18 @@
       x: mix(wingStart.x, umbrella.x, wingBlend),
       y: mix(wingStart.y, umbrella.y, wingBlend)
     };
-    const localStartX = (wingStart.x - bird.x) / (-bird.s);
-    const localStartY = (wingStart.y - bird.y) / bird.s;
-    const localEndX = (wingEnd.x - bird.x) / (-bird.s);
-    const localEndY = (wingEnd.y - bird.y) / bird.s;
     const birdArmPath = $("bird-arm-path");
     const birdPaw = $("bird-paw");
     if (birdArmPath) {
-      const cx = (localStartX + localEndX) / 2 + 12;
-      const cy = Math.min(localStartY, localEndY) - 16;
-      birdArmPath.setAttribute("d", "M" + localStartX.toFixed(2) + " " + localStartY.toFixed(2) + " Q" + cx.toFixed(2) + " " + cy.toFixed(2) + " " + localEndX.toFixed(2) + " " + localEndY.toFixed(2));
+      const cx = (wingStart.x + wingEnd.x) / 2 - 12;
+      const cy = Math.min(wingStart.y, wingEnd.y) - 16;
+      birdArmPath.setAttribute("d", "M" + wingStart.x.toFixed(2) + " " + wingStart.y.toFixed(2) + " Q" + cx.toFixed(2) + " " + cy.toFixed(2) + " " + wingEnd.x.toFixed(2) + " " + wingEnd.y.toFixed(2));
     }
     if (birdPaw) {
-      birdPaw.setAttribute("cx", localEndX.toFixed(2));
-      birdPaw.setAttribute("cy", localEndY.toFixed(2));
+      birdPaw.setAttribute("cx", wingEnd.x.toFixed(2));
+      birdPaw.setAttribute("cy", wingEnd.y.toFixed(2));
     }
-    setOpacity("bird-reach-arm", currentTime >= 10.4 && currentTime < 14.8 ? 1 : 0);
+    setOpacity("bird-reach-arm", currentTime >= 10.4 ? 1 : 0);
 
     const yellowFold = smooth((currentTime - 17.8) / 1.2);
     setTransform("yellow-umbrella", "translate(" + mix(0, 78, yellowFold).toFixed(2) + " " + mix(-155, -18, yellowFold).toFixed(2) + ") rotate(" + mix(0, 22, yellowFold).toFixed(2) + ") scale(" + mix(1, .58, yellowFold).toFixed(3) + ")");
@@ -287,7 +285,7 @@
 
     const noteLift = smooth((currentTime - 26.0) / .8) * (1 - smooth((currentTime - 28.3) / .5));
     setTransform("thank-note", "translate(" + (55 + 12 * noteLift).toFixed(2) + " " + (-8 - 62 * noteLift).toFixed(2) + ") rotate(" + (-5 - 2 * noteLift).toFixed(2) + ")");
-    setTransform("bear-mouth", currentTime >= 27.2 ? "translate(0 0) scale(1.15 1.3)" : "translate(0 0)");
+    setAttr("bear-mouth", "d", currentTime >= 27.2 ? "M10 35 Q28 59 46 35" : "M12 39 Q28 49 42 38");
     setOpacity("bear-eyes-open", 1);
     setOpacity("bear-eyes-closed", 0);
     setOpacity("bird-eye-open", 1);
@@ -343,7 +341,7 @@
       time: t,
       bear: { x: bear.x, y: bear.y },
       bird: { x: bird.x, y: bird.y },
-      birdInsideShelter: t < 17.5 && bird.x >= 700 && bird.x <= 1025,
+      birdInsideShelter: t < 17.5 && bird.x >= 700 && bird.x <= 1025 && bird.y >= 560 && bird.y <= 620,
       umbrellaOwner: umbrella.owner,
       umbrellaVisible: true,
       yellowUmbrellaVisible: true,
