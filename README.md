@@ -1,36 +1,38 @@
-# 2d-animation-studio
+# 2D Animation Studio
 
-一个以代码驱动的 2D 动画制作实验项目。首个样片为《小熊的第二把伞》。
+使用代码制作 2D 动画与短篇故事的实验项目。
 
-## 当前样片
+## 项目约定
 
-- 画幅：16:9
-- 时长：约 24 秒
-- 技术：原生 SVG + SMIL 动画 + CSS + JavaScript
-- 素材：全部由 SVG 矢量图形绘制，无外部图片、字体或运行时依赖
-- 播放：浏览器打开 `index.html` 即可
-- 控制：播放、暂停、重播、时间轴拖动；空格键播放/暂停
+**每个故事一个独立目录。** 故事自己的 HTML、CSS、JavaScript、素材和制作说明全部放在同一个故事目录中，互不依赖。
 
-## 运行
+## 当前故事
 
-无需安装 Node.js、Godot 或其他依赖：
+- [001 · 小熊的第二把伞](stories/001-little-bear-second-umbrella/README.md)：16:9、约 24 秒，原生 SVG + CSS + JavaScript。
 
-1. 克隆仓库。
-2. 双击打开 `index.html`，或使用任意静态文件服务器打开项目目录。
-3. 点击“播放动画”。
-
-## 文件结构
+## 目录结构
 
 ```text
 2d-animation-studio/
-├── index.html    # 动画场景与 SVG 矢量角色
-├── styles.css    # 播放器界面与布局
-├── app.js        # 播放控制、时间轴和字幕
-└── README.md
+├── README.md
+└── stories/
+    ├── README.md
+    └── 001-little-bear-second-umbrella/
+        ├── README.md
+        ├── index.html
+        ├── styles.css
+        ├── app.js
+        └── assets/
+            └── README.md
 ```
 
-## 设计说明
+## 如何运行故事
 
-当前版本重点验证“角色和场景由矢量图形构成、动作由代码控制”的低成本制作方式。后续可以逐步拆分角色骨骼、动作片段、镜头时间轴、音效和视频导出模块。
+进入对应故事目录，使用浏览器打开其中的 `index.html` 即可。当前故事无需安装依赖、无需联网，也不需要 AI 视频生成额度。
 
-本项目不调用 AI 视频生成服务，也不需要付费素材。复杂角色动作仍需要继续制作和打磨，当前样片属于技术路线原型，不代表商业成片质量。
+## 新故事规则
+
+1. 在 `stories/` 下创建新的编号目录。
+2. 每个故事包含独立的 `README.md`、`index.html`、`styles.css`、`app.js` 和 `assets/`。
+3. 故事专属素材放入自己的 `assets/`，不要散落在仓库根目录。
+4. 完成后单独提交，提交信息说明故事名称和改动内容。
