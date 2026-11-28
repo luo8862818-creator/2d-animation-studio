@@ -15,6 +15,19 @@
 3. 点击“播放动画”，可以暂停、重播或拖动时间轴。
 4. 空格键可以播放 / 暂停。
 
+## 导出 MP4（可选）
+
+导出需要本机安装 Node.js、FFmpeg 和 Playwright Chromium。动画本身仍然可以不安装任何依赖，直接在浏览器播放。
+
+在本故事目录执行：
+
+1. 安装 Playwright：npm install --no-save playwright
+2. 安装 Chromium：npx playwright install chromium
+3. 确认 ffmpeg 已加入 PATH。
+4. 执行：node tools/export-video.mjs
+
+脚本会按 30 FPS、1280×720 逐帧调用 window.renderAt(time)，再使用 FFmpeg 编码为 H.264 MP4。输出位于 renders/little-bear-second-umbrella.mp4。renders/ 和 node_modules/ 已加入 .gitignore，不会误提交生成文件。
+
 ## 技术实现
 
 - SVG：场景、角色、道具和矢量绘制。
@@ -31,9 +44,11 @@
 - 雨夜转清晨，镜头推近和拉远，门口出现小伞与感谢纸条。
 - 不使用外部图片或视频模型。
 
-## 当前限制
+## 当前限制与验收状态
 
-这是矢量绘制的 2D 样片，不是逐帧手绘动画。角色的肢体动作通过分层图形和程序关键帧实现；复杂表演、口型、配音、背景音乐和最终 MP4 导出仍需进一步制作与验收。仓库提交不等于浏览器视觉验收通过。
+这是矢量绘制的 2D 样片，不是逐帧手绘动画。角色的肢体动作通过分层图形和程序关键帧实现；复杂表演、口型、配音和背景音乐仍需进一步制作。
+
+当前已完成源码语法检查、SVG ID 引用检查和仓库文件检查；尚未在真实浏览器中完成完整播放和视觉验收，因此不能标记为最终画面验收通过。MP4 导出脚本已提供，但尚未在本机实际执行。
 
 ## 目录约定
 
