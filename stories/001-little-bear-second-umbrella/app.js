@@ -225,7 +225,8 @@
     const rippleOne = $("ripple-one");
     const rippleTwo = $("ripple-two");
     if (rippleOne) { rippleOne.setAttribute("rx", String(18 + ripplePulse * 26)); rippleOne.setAttribute("opacity", String(0.42 * (1 - ripplePulse))); }
-    if (rippleTwo) { rippleTwo.setAttribute("rx", String(12 + ((ripplePulse + 0.45) % 1) * 24)); rippleTwo.setAttribute("opacity", String(0.36 * (1 - ((ripplePulse + 0.45) % 1))); }
+    const rippleTwoPulse = (ripplePulse + 0.45) % 1;
+    if (rippleTwo) { rippleTwo.setAttribute("rx", String(12 + rippleTwoPulse * 24)); rippleTwo.setAttribute("opacity", String(0.36 * (1 - rippleTwoPulse))); }
 
     const line = captions.find((item) => currentTime >= item.start && currentTime < item.end);
     if (caption) caption.textContent = line ? line.text : captions[captions.length - 1].text;
