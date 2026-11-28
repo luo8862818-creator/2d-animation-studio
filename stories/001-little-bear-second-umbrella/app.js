@@ -88,7 +88,7 @@
     { t: 21.5, x: 760, y: 445, s: 0.86, r: 0 },
     { t: 23.5, x: 440, y: 570, s: 0.86, r: 7 },
     { t: 24.4, x: 440, y: 570, s: 0.86, r: 7 },
-    { t: 25.5, x: 720, y: 570, s: 0.86, r: 0 },
+    { t: 26.8, x: 720, y: 570, s: 0.86, r: 0 },
     { t: 30, x: 720, y: 570, s: 0.86, r: 0 }
   ];
 
@@ -209,7 +209,7 @@
     }
     setOpacity("bear-reach-arm", currentTime >= 7.4 && currentTime < 14.0 ? 1 : 0);
 
-    const birdFlight = (currentTime >= 18.5 && currentTime < 23.5) || (currentTime >= 24.4 && currentTime < 25.5);
+    const birdFlight = (currentTime >= 18.5 && currentTime < 23.5) || (currentTime >= 24.4 && currentTime < 26.8);
     const birdBob = birdFlight ? Math.sin(currentTime * 11) * 5 : Math.sin(currentTime * 4.2) * (currentTime < 13 ? 2.5 : 1);
     const birdShiver = currentTime < 12.6 ? Math.sin(currentTime * 18) * (1 - smooth((currentTime - 11.5) / 1.1)) * 3.2 : 0;
     setTransform("bird-root", "translate(" + bird.x.toFixed(2) + " " + (bird.y + birdBob).toFixed(2) + ") scale(-" + bird.s + " " + bird.s + ") rotate(" + (bird.r + birdShiver).toFixed(2) + ")");
@@ -268,7 +268,7 @@
         };
     setTransform("gift", "translate(" + giftPosition.x.toFixed(2) + " " + giftPosition.y.toFixed(2) + ")");
     setOpacity("gift", smooth((currentTime - 19.0) / .45));
-    setOpacity("gift-string", currentTime >= 19.0 && currentTime < 24.25 ? 1 : 0);
+    setOpacity("gift-string", currentTime >= 19.0 && currentTime < 24.45 ? 1 : 0);
     const stringPath = $("gift-string-path");
     if (stringPath) {
       const beakX = bird.x - 43 * bird.s;
