@@ -54,38 +54,41 @@
     const [upperWidth, lowerWidth] = widths;
     const [fill, outline, highlight] = colors;
     const feather = id.includes("wing");
-    const skin = [];
-    const bone = (name, length, width) => {
-      const group = element("g", { id: id + "-" + name }, holder);
-      const trace = "M0 0H" + length;
-      const outlineWidth = width + 3;
-      element("path", { d: trace, stroke: outline, "stroke-width": outlineWidth,
-        "stroke-linecap": "round" }, group);
-      skin.push(element("path", { d: trace, stroke: fill, "stroke-width": width - .5,
-        "stroke-linecap": "round" }, holder));
-      return group;
-    };
-    const upper = bone("upper", upperLength, upperWidth);
-    const lower = bone("lower", lowerLength, lowerWidth);
-    for (const node of skin) holder.append(node);
+    const upper = element("g", { id: id + "-upper" }, holder);
+    const lower = element("g", { id: id + "-lower" }, holder);
+    const width = (upperWidth + lowerWidth) / 2;
+    const line = { fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round" };
+    const border = element("path", { ...line, stroke: outline, "stroke-width": width + 5 }, holder);
+    const skin = element("path", { ...line, stroke: fill, "stroke-width": width }, holder);
     const sheen = element("path", {
-      d: feather ? "M3 -3Q" + (lowerLength * .7) + " -7 " + (lowerLength - 4) + " -3M4 2H" + (lowerLength - 8)
-        : "M6 " + (-lowerWidth * .24) + "H" + (lowerLength - 5),
-      fill: "none", stroke: highlight, "stroke-width": 2, opacity: .55, "stroke-linecap": "round"
+      d: feather ? "M6 -3Q" + (lowerLength * .62) + " -6 " + (lowerLength + 5) + " -3"
+        : "M10 " + (-lowerWidth * .24) + "Q" + (lowerLength * .6) + " " + (-lowerWidth * .4) + " " + (lowerLength - 11) + " " + (-lowerWidth * .22),
+      ...line, stroke: highlight, "stroke-width": 2, opacity: feather ? .7 : .32
     }, holder);
     const end = element("g", { id: id + "-tip" }, holder);
     if (feather) {
-      element("path", { d: "M-10 -6Q0 -9 14 -4Q10 4 4 5L-10 7Z",
+      element("path", { d: "M-12 -6Q-1 -10 10 -5Q17 -1 8 2Q16 5 6 8Q0 12 -12 6Z",
         fill, stroke: outline, "stroke-width": 2.4, "stroke-linejoin": "round" }, end);
     } else {
-      element("ellipse", { ...tip, fill: highlight, stroke: outline, "stroke-width": 3 }, end);
+      element("ellipse", { ...tip, fill, stroke: outline, "stroke-width": 3.5 }, end);
+      const isFoot = "cx" in tip;
+      const mark = isFoot ? "M" + (tip.cx + 3) + " -2q4 -1 8 0m-10 5q4 -1 8 0"
+        : "M2 -4q3 -4 7 -3m-5 7q4 -2 7 -1";
+      element("path", { ...line, d: mark, stroke: outline, opacity: .65, "stroke-width": 1.8 }, end);
+      element("path", { ...line, d: isFoot ? "M-7 -3q4 -3 9 -4" : "M-9 2q-2 -4 0 -7",
+        stroke: highlight, opacity: .68, "stroke-width": 2 }, end);
     }
 
     function draw(start, midpoint, endpoint, tipAngle) {
       upper.setAttribute("transform", translate(start) + turn(heading(start, midpoint)));
       lower.setAttribute("transform", translate(midpoint) + turn(heading(midpoint, endpoint)));
-      skin[0].setAttribute("transform", upper.getAttribute("transform"));
-      skin[1].setAttribute("transform", lower.getAttribute("transform"));
+      const roundIn = blend(midpoint, start, .52);
+      const roundOut = blend(midpoint, endpoint, .55);
+      const pair = (p) => p.x + " " + p.y;
+      const surface = "M" + pair(start) + "L" + pair(roundIn) +
+        "Q" + pair(midpoint) + " " + pair(roundOut) + "L" + pair(endpoint);
+      border.setAttribute("d", surface);
+      skin.setAttribute("d", surface);
       sheen.setAttribute("transform", lower.getAttribute("transform"));
       end.setAttribute("transform", translate(endpoint) + turn(tipAngle));
       return endpoint;

@@ -60,7 +60,7 @@ try {
     const shapes = ["bear-torso-shape", "bear-head", "bird-torso-shape", "bird-head"];
     const limbs = [
       ["bear-near-arm", .84, 54, 59], ["bear-far-arm", .84, 54, 59],
-      ["bear-near-leg", .84, 40, 44], ["bear-far-leg", .84, 40, 44],
+      ["bear-near-leg", .84, 34, 37], ["bear-far-leg", .84, 34, 37],
       ["bird-near-wing", .82, 31, 33], ["bird-far-wing", .82, 29, 31]
     ];
     let previous = null;
@@ -85,9 +85,11 @@ try {
         };
       };
       const alpha = Number($("cast").getAttribute("opacity"));
-      const dawn = Number($("morning-bg").getAttribute("opacity"));
-      const daylight = t >= 17.51;
-      if (daylight) check(alpha === Number(t >= 18.35), "dawn cut has no translucent cast", t, alpha);
+      const dawn = Number($("dawn-composite").getAttribute("opacity"));
+      const daylight = t >= 16.95;
+      const leaving = t >= 14.85 && !daylight;
+      check(($("cast").parentNode === $("dawn-composite")) === daylight, "dawn scenery and cast share the dissolve", t);
+      if (t >= 17.38) check(alpha === 1, "dawn cast is opaque within the scene", t, alpha);
       const blue = at("spare-umbrella");
       const yellow = at("yellow-umbrella");
       const note = daylight ? at("thank-note") : null;
@@ -132,11 +134,12 @@ try {
         } else {
           check(birdFeet <= ground + 4, "bird never sinks through ground", t, birdFeet - ground);
         }
-        check(Math.abs(matrix("bear-root").a - .84) < .001 &&
-          Math.abs(matrix("bird-root").a + .82) < .001, "constant world scale", t);
+        check(Math.abs(matrix("bear-root").a - (leaving ? -.84 : .84)) < .001 &&
+          Math.abs(matrix("bird-root").a - (leaving ? .82 : -.82)) < .001,
+        "constant world scale and travel direction", t);
         check($("cast").compareDocumentPosition($("rain-front")) & Node.DOCUMENT_POSITION_FOLLOWING,
           "foreground rain above cast", t);
-        if (previous?.alpha > .02) {
+        if (previous?.alpha > .02 && previous.leaving === leaving) {
           check(dist(blue, previous.blue) < 20, "blue grip has continuous trajectory", t, dist(blue, previous.blue));
           check(dist(yellow, previous.yellow) < 13, "yellow grip has continuous trajectory", t, dist(yellow, previous.yellow));
           if (note && previous.note) {
@@ -184,7 +187,7 @@ try {
         const b = $("bird-root").getBoundingClientRect();
         check(a.left > 70 && b.right < 1210 && b.left > a.right + 45, "final two-shot has separation and margins", t);
       }
-      previous = { blue, yellow, note, alpha, dawn };
+      previous = { blue, yellow, note, alpha, dawn, leaving };
     }
     return { frames: frames + 1, issues: [...issues] };
   });
@@ -258,6 +261,18 @@ try {
   assert.equal(await label.innerText(), "播放动画");
   assert.match(await player.locator("#shot-status").innerText(), /SH008/);
   assert.match(await player.locator("#current-time").innerText(), /00:27/);
+  await player.setViewportSize({ width: 1366, height: 768 });
+  assert.ok(await button.evaluate((node) => node.getBoundingClientRect().bottom <= innerHeight),
+    "play button fits in the desktop viewport");
+  await player.evaluate(() => window.renderAt(29.95));
+  await button.click();
+  await player.waitForFunction(() => document.querySelector(".button-label").textContent === "重新播放");
+  assert.equal(await button.getAttribute("aria-label"), "重新播放");
+  await timeline.focus();
+  await timeline.press("Home");
+  assert.equal(await timeline.inputValue(), "0");
+  assert.equal(await label.innerText(), "播放动画");
+  assert.equal(await button.getAttribute("aria-label"), "播放动画");
   assert.deepEqual(errors, [], "no JavaScript errors");
   console.log("PASS browser: " + geometry.frames + " geometry samples; " + shots.length +
     " seek comparisons (max pixel error " + maxSeekDifference.toFixed(3) +

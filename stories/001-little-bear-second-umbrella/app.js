@@ -12,14 +12,16 @@
   const BLUE = .78;
   const NIGHT_STOP = 695.32;
   const DAWN_STOP = 547.08;
+  const DEPARTURE = 14.85;
+  const DAWN_RESET = 16.95;
   const blueDock = point(694, GROUND + 29);
-  const noteDock = point(650, GROUND - 8);
+  const noteDock = point(641, GROUND + 23);
   const handoff = point(790, 535);
   const shots = [
     [0, "SH001", "雨夜街道", 1.28, 524, 411],
     [3.6, "SH002", "公交站", 1.66, 763, 409],
     [6.05, "SH003", "备用伞", 1.84, 725, 391],
-    [9.35, "SH004", "交接", 1.96, 791, 447],
+    [9.35, "SH004", "交接", 1.73, 740, 417],
     [13.55, "SH005", "雨停前", 1.41, 770, 413],
     [16.65, "SH006", "破晓", 1.04, 640, 367],
     [18.35, "SH007", "小鸟归来", 1.18, 724, 389],
@@ -31,12 +33,17 @@
   const feathers = ["#88c2c6", "#416f80", "#b9e3dd"];
   const bearFar = limb("bear-far-arm", [54, 59], [23, 21], bearShade, { rx: 13, ry: 11 });
   const bearNear = limb("bear-near-arm", [54, 59], [25, 23], bearColors, { rx: 14, ry: 12 });
-  const bearFarLeg = limb("bear-far-leg", [40, 44], [32, 26], bearShade, { cx: 8, cy: 1, rx: 22, ry: 11 });
-  const bearNearLeg = limb("bear-near-leg", [40, 44], [34, 28], bearColors, { cx: 9, cy: 1, rx: 23, ry: 11 });
+  const bearFarLeg = limb("bear-far-leg", [34, 37], [26, 22], bearShade, { cx: 6, cy: 1, rx: 17, ry: 11 });
+  const bearNearLeg = limb("bear-near-leg", [34, 37], [29, 23], bearColors, { cx: 7, cy: 1, rx: 18, ry: 11 });
   const birdFar = limb("bird-far-wing", [29, 31], [19, 15], ["#6aa5b1", "#416f80", "#92cbd0"], { rx: 13, ry: 7 });
   const birdNear = limb("bird-near-wing", [31, 33], [21, 17], feathers, { rx: 13, ry: 8 });
 
   const playButton = $("play-button");
+  const fullscreenButton = $("fullscreen-button");
+  const playerView = $("player-view");
+  const cast = $("cast");
+  const dawnComposite = $("dawn-composite");
+  const frontRain = $("rain-front");
   const restartButton = $("restart-button");
   const timeline = $("timeline");
   const currentTimeLabel = $("current-time");
@@ -62,16 +69,24 @@
       z = mix(1, scale, between(p, .25, 3.55));
       cx = mix(640, x, between(p, .25, 3.55));
     } else if (code === "SH004") {
-      z += .18 * between(p, .7, 2.4);
-      cy += 21 * between(p, .7, 2.4);
+      z += .12 * between(p, .7, 2.4);
+      cy += 12 * between(p, .7, 2.4);
+    } else if (code === "SH005" && t >= DEPARTURE) {
+      // Cut to a wide shot once both characters have turned to leave.
+      z = 1.16;
+      cx = 718;
+      cy = 386;
     } else if (code === "SH006") {
       z = mix(scale, 1.12, between(p, 0, 1.7));
     } else if (code === "SH008") {
       const close = between(t, 23.3, 25.8) * (1 - between(t, 28.55, 29.65));
-      z += .55 * close;
+      z += .61 * close;
       z -= .23 * between(t, 28.55, 29.65);
       cy += 45 * close;
       cx += 27 * close;
+      const reaction = between(t, 26.23, 26.8) * (1 - between(t, 27.81, 28.5));
+      z += .4 * reaction;
+      cy -= 49 * reaction;
     }
     const offsetX = clamp(640 - cx * z, 1280 - 1280 * z, 0);
     const offsetY = clamp(360 - cy * z, 720 - 720 * z, 0);
@@ -84,29 +99,34 @@
     const exit = 188.16;
     const distance = morning
       ? 94.08 * between(t, 22.56, 23.68)
-      : t < 14.85 ? entry * between(t, 0, 3.85) : exit * between(t, 14.85, 17);
-    const direction = !morning && t >= 14.85 ? -1 : 1;
+      : t < DEPARTURE ? entry * between(t, 0, 3.85) : exit * between(t, DEPARTURE, 17);
+    const direction = !morning && t >= DEPARTURE ? -1 : 1;
+    const horizontalScale = direction * BEAR;
     const x = morning ? DAWN_STOP - 94.08 + distance : direction > 0 ? 319 + distance : NIGHT_STOP - distance;
-    const gait = walk(distance / BEAR, 56, direction);
+    const gait = walk(distance / BEAR, 56, 1);
+    const stride = morning
+      ? between(t, 22.56, 22.79) * (1 - between(t, 23.41, 23.68))
+      : 1 - between(t, 3.4, 3.85) + between(t, DEPARTURE, 15.15);
     const crouch = between(t, 24.03, 25.27) * (1 - between(t, 25.43, 26.6));
-    const lean = morning ? crouch * 36 + 3 * between(t, 23.6, 24.05) : track(t, [[0, 1], [4, 0], [6.8, -7], [8.1, -4], [10.9, 5], [13.1, 0], [14.8, -4]]);
+    const lean = morning ? crouch * 27 + 3 * between(t, 23.6, 24.05) : track(t, [[0, 1], [4, 0], [6.8, -7], [8.1, -4], [10.9, 5], [13.1, 0], [14.8, -4]]);
     const bob = -gait.bob + Math.sin(t * 4) * (1 - crouch) * 1.1;
-    const sink = bob + crouch * 37;
+    const sink = bob + crouch * 47;
     const upper = (p) => {
       const rotated = rotate(p, lean, 0, -62);
       return point(rotated.x, rotated.y + sink);
     };
-    const toWorld = (p) => point(x + p.x * BEAR, GROUND + p.y * BEAR);
-    const toLocal = (p) => point((p.x - x) / BEAR, (p.y - GROUND) / BEAR);
-    const yaw = morning ? track(t, [[22.6, 0], [24.15, 13], [25.2, 6], [26.55, 15], [27.85, 10], [28.57, 1]]) :
+    const toWorld = (p) => point(x + p.x * horizontalScale, GROUND + p.y * BEAR);
+    const toLocal = (p) => point((p.x - x) / horizontalScale, (p.y - GROUND) / BEAR);
+    const yaw = morning ? track(t, [[22.6, 0], [24.15, 13], [25.2, 12], [26.55, 18], [27.55, 16], [28.57, -5]]) :
       track(t, [[0, -2], [3.4, -3], [4.45, 10], [5.5, 5], [6.55, 16], [7.6, -13], [8.4, -9], [9.35, 8], [12.95, 4], [14.35, -7]]);
     const gaze = morning ? track(t, [[23.5, 0], [24.04, 8], [25.35, 6], [26.65, 7], [27.55, 5], [28.23, 5]]) :
       track(t, [[3.3, 0], [4.22, 4], [5.8, 3], [7.45, 4], [9.0, 1], [11.8, 5], [13.0, 2]]);
     const smile = morning ? between(t, 27.52, 28.47) : between(t, 12.9, 14);
     const worry = between(t, 3.52, 4.35) * (1 - between(t, 8.5, 10.5));
-    const lookShift = morning ? 3 + gaze * .31 + 8 * between(t, 28.04, 28.54) : track(t, [[3.1, 0], [4.15, 4], [6.7, 3], [7.4, -7], [8.2, -5], [9.45, 5]]);
+    const lookShift = morning ? track(t, [[23.5, 2], [25.22, 8], [26.65, 13], [27.08, 17], [27.49, 12], [28.36, 18]]) :
+      track(t, [[3.1, 0], [4.15, 4], [6.7, 3], [7.4, -7], [8.2, -5], [9.45, 5]]);
     const blink = [1.8, 4.31, 6.63, 9.05, 14.12, 23.0, 26.77, 28.91].some((at) => Math.abs(t - at) < .065);
-    transform("bear-root", translate(point(x, GROUND)) + "scale(" + BEAR + ")");
+    transform("bear-root", translate(point(x, GROUND)) + "scale(" + horizontalScale + " " + BEAR + ")");
     transform("bear-shadow", translate(point(x, GROUND)) + "scale(.86)");
     transform("bear-upper", translate(point(0, sink)) + turn(lean, 0, -62));
     transform("bear-head", translate(point(0, -232)) + turn(yaw, 0, 48));
@@ -123,7 +143,7 @@
     attr("bear-mouth", "d", "M12 " + (39 - smile * 5) + "Q28 " + (42 + smile * 19) + " 44 " + (38 - smile * 5));
 
     const step = (leg, hip, foot) => {
-      leg.reach(point(hip, -63 + sink * .72), point(hip * .54 + foot.x, -13 + foot.y), -1,
+      leg.reach(point(hip, -77 + sink * .72), point(hip * .9 + foot.x * mix(.13, 1, stride), -13 + foot.y), -1,
         clamp(-foot.y * .6, 0, 11));
     };
     step(bearFarLeg, -24, gait.far);
@@ -132,31 +152,35 @@
   }
 
   function birdPose(t, morning) {
-    const takeoff = between(t, 14.6, 16.84);
+    const leaving = !morning && t >= DEPARTURE;
+    const takeoff = between(t, DEPARTURE, 16.84);
+    const rise = between(t, DEPARTURE, 15.76);
     const flightTime = clamp((t - 18.35) / 3.38);
     const braking = clamp((flightTime - .82) / .18);
     const flight = flightTime + .18 * (braking ** 2 - braking ** 3);
     const q = 1 - flight;
     const path = (a, b, c, d) => q ** 3 * a + 3 * q ** 2 * flight * b + 3 * q * flight ** 2 * c + flight ** 3 * d;
     const retreat = between(t, 22.2, 22.82);
-    const flap = morning ? (1 - between(t, 21.12, 21.75)) : between(t, 14.48, 15.17);
+    const flap = morning ? (1 - between(t, 21.12, 21.75)) :
+      between(t, DEPARTURE, 15.2) * (1 - between(t, 16.5, 16.84));
     const bounce = morning ? (Math.sin(Math.PI * retreat) ** 2) * 14 : 0;
     const x = morning ? path(1440, 1080, 772, 754) + 69 * retreat : 846 + 561 * takeoff;
     const y = morning ? path(394, 286, 440, GROUND) - bounce - Math.sin(t * 22) * flap * 3 :
-      GROUND - 113 * takeoff - Math.sin(t * 17) * flap * 4;
+      GROUND - 73 * rise - 54 * takeoff - (1 + Math.sin(t * 17)) * flap * 4;
     const cold = (1 - between(t, 10.5, 12)) * Math.sin(t * 22);
     const pitch = morning ? mix(-11, 16, between(flight, .25, .91)) * (1 - between(flight, .91, 1)) :
-      -12 * takeoff;
+      leaving ? -13 * rise + 7 * takeoff : 0;
     const headDown = morning
       ? 30 * between(t, 21.52, 22.02) * (1 - between(t, 22.12, 22.55)) - 9 * between(t, 27.9, 28.44)
       : 5 + 5 * cold - 30 * between(t, 10.36, 11.42) + 16 * between(t, 12.12, 13.15);
     const bodyTilt = morning ? pitch : pitch + cold * 2.6;
     const torso = (p) => rotate(p, bodyTilt, 0, -4);
-    const world = (p) => point(x - p.x * BIRD, y + p.y * BIRD);
-    const local = (p) => point((x - p.x) / BIRD, (p.y - y) / BIRD);
+    const horizontalScale = leaving ? BIRD : -BIRD;
+    const world = (p) => point(x + p.x * horizontalScale, y + p.y * BIRD);
+    const local = (p) => point((p.x - x) / horizontalScale, (p.y - y) / BIRD);
     const beak = world(torso(rotate(point(67, -72), headDown, 13, -80)));
     const blink = [4.8, 12.53, 13.83, 22.2, 28.72].some((at) => Math.abs(t - at) < .085);
-    transform("bird-root", translate(point(x, y)) + "scale(" + (-BIRD) + " " + BIRD + ")");
+    transform("bird-root", translate(point(x, y)) + "scale(" + horizontalScale + " " + BIRD + ")");
     transform("bird-upper", turn(bodyTilt, 0, -4));
     transform("bird-head", turn(headDown, 13, -80));
     transform("bird-tail", turn(-pitch * .57 + flap * Math.sin(t * 21) * 10, -33, -42));
@@ -167,7 +191,7 @@
     opacity("bird-eye-open", blink ? 0 : 1);
     opacity("bird-eye-closed", blink ? 1 : 0);
     opacity("bird-blush", morning ? .27 + .48 * between(t, 27.8, 28.6) : .16 + .44 * between(t, 12.58, 13.6));
-    return { torso, local, world, beak, flap };
+    return { torso, local, world, beak, flap, leaving };
   }
 
   function animateCast(t, morning) {
@@ -175,7 +199,7 @@
     const bird = birdPose(t, morning);
     const shoulder = bear.upper(point(70, -151));
     const farShoulder = bear.upper(point(8, -146));
-    const sling = bear.toWorld(bear.upper(point(101, -147)));
+    const sling = bear.toWorld(bear.upper(point(92, -147)));
     const ready = bear.toWorld(bear.upper(point(108, -113)));
     const nearRest = bear.upper(point(98, -63));
     const farRest = bear.upper(point(-64, -92));
@@ -198,7 +222,8 @@
     if (!morning) {
       const lift = blend(sling, ready, pull);
       blueAnchor = blend(lift, handoff, offer);
-      blueAngle = track(t, [[7.67, -8], [8.22, 47], [9.1, 56], [10.96, 1], [12.05, 1], [13.5, -11], [16.3, 13]]);
+      blueAngle = bird.leaving ? track(t, [[DEPARTURE, -20], [15.5, -29], [16.3, -15]]) :
+        track(t, [[7.67, -8], [8.22, 47], [9.1, 56], [10.96, 14], [12.05, 14], [13.5, 8]]);
       nearTarget = blend(nearRest, bear.toLocal(blueAnchor), between(t, 6.74, 7.67));
       nearTarget = blend(nearTarget, nearRest, release);
       if (t >= 7.67) blueOwner = "bear-hand";
@@ -215,7 +240,7 @@
     const yellowStow = between(t, 8.68, 9.48) * (1 - between(t, 10.76, 12.11));
     const yellowParked = morning ? point(380, 585) : bear.toWorld(yellowCarry);
     const yellowClip = bear.toLocal(yellowParked);
-    const yellowAngle = morning ? -17 : -13 - 34 * yellowFold;
+    const yellowAngle = morning ? -17 : t >= DEPARTURE ? 47 : -13 - 34 * yellowFold;
 
     if (!morning) {
       farTarget = blend(yellowCarry, bear.toLocal(point(blueAnchor.x - 8, blueAnchor.y + 8)), yellowStow);
@@ -224,7 +249,7 @@
     const noteLift = between(t, 25.43, 26.62);
     const noteLower = .36 * between(t, 28.03, 28.52);
     if (morning) {
-      const eyeLine = bear.upper(point(104, -158));
+      const eyeLine = bear.upper(point(100, -152));
       nearTarget = blend(nearRest, bear.toLocal(noteDock), notePickup);
       nearTarget = blend(nearTarget, eyeLine, noteLift);
       nearTarget = blend(nearTarget, bear.upper(point(96, -102)), noteLower);
@@ -240,6 +265,10 @@
     drawCanopy("yellow", morning ? 0 : 1 - yellowFold, -275, yellowAnchor, yellowAngle, .77);
 
     const wingFlap = Math.sin(t * 22);
+    const wingReach = morning ? bird.flap : Math.max(tighten, bird.flap);
+    opacity("bird-folded-wing", 1 - wingReach);
+    opacity("bird-near-wing", wingReach);
+    opacity("bird-far-wing", bird.flap);
     birdFar.pose(bird.torso(point(-12, -64)), mix(115, 192 - 64 * wingFlap, bird.flap),
       mix(105, -5, bird.flap));
     if (morning && bird.flap > .001) {
@@ -251,32 +280,41 @@
     }
 
     let note = noteDock;
-    let noteAngle = -8;
-    let noteFlat = .29;
+    let noteAngle = 3;
+    let noteFlat = .18;
+    let noteWidth = 1;
     const noteDrop = between(t, 21.86, 22.23);
     if (morning) {
       const carry = point(bird.beak.x - 3, bird.beak.y + 26);
       blueAnchor = blend(point(bird.beak.x, bird.beak.y + 2), blueDock, noteDrop);
-      blueAngle = mix(76 + Math.sin(t * 7) * 4, 90, noteDrop);
+      const tuck = between(t, 20.6, 21.71);
+      const carryAngle = mix(142, 91, tuck) + Math.sin(t * 9) * 5 * (1 - tuck);
+      blueAngle = mix(carryAngle, 90, noteDrop);
       blueOwner = noteDrop === 0 ? "bird-beak" : noteDrop < 1 ? "released" : "doorstep";
       note = blend(carry, noteDock, noteDrop);
-      noteAngle = mix(-15 + Math.sin(t * 9) * 8, -8, noteDrop);
-      noteFlat = mix(1, .29, noteDrop);
+      noteAngle = mix(-15 + Math.sin(t * 9) * 8, 3, noteDrop);
+      noteFlat = mix(1, .18, noteDrop);
       if (t >= 25.35) {
+        const show = between(t, 27.78, 28.42);
         note = nearPaw;
-        noteFlat = mix(.29, 1, noteLift);
-        noteAngle = mix(-8, -17, noteLift);
+        noteWidth = mix(1, mix(.7, 1, show), noteLift);
+        noteFlat = mix(.18, 1, noteLift);
+        noteAngle = mix(3, mix(-29, -12, show), noteLift);
       }
       attr("note-tie", "d", "M" + bird.beak.x + " " + bird.beak.y + "L" + note.x + " " + (note.y - 15));
     } else {
       attr("note-tie", "d", "");
     }
     opacity("blue-ground-shadow", morning ? .23 * noteDrop : 0);
+    opacity("note-ground-shadow", morning ? .32 * noteDrop * (1 - noteLift) : 0);
     opacity("note-tie", morning ? 1 - noteDrop : 0);
     attr("thank-note", "display", morning ? "inline" : "none");
     attr("thank-note", "data-owner", t >= 25.35 ? "bear-hand" : noteDrop === 0 ? "bird-beak" : noteDrop < 1 ? "released" : "doorstep");
-    transform("thank-note", translate(note) + turn(noteAngle) + "scale(.78 " + (.78 * noteFlat) + ")");
-    transform("spare-umbrella", translate(blueAnchor) + turn(blueAngle) + "scale(" + BLUE + ")");
+    transform("thank-note", translate(note) + turn(noteAngle) + "scale(" + (.78 * noteWidth) + " " + (.78 * noteFlat) + ")");
+    const blueTransform = translate(blueAnchor) + turn(blueAngle) + "scale(" + BLUE + ")";
+    transform("spare-umbrella", blueTransform);
+    transform("spare-grip-detail", blueTransform);
+    opacity("spare-grip-detail", between(t, 9.4, 9.8) * (1 - between(t, 13.1, 13.55)));
     attr("spare-umbrella", "data-owner", blueOwner);
     drawCanopy("spare", morning ? 0 : blueOpen, -226, blueAnchor, blueAngle, BLUE);
   }
@@ -318,11 +356,14 @@
   function atmosphere(t) {
     const dawn = between(t, 16.75, 18.33);
     const wet = (1 - .66 * between(t, 14.15, 16.44)) * (1 - dawn);
-    opacity("morning-bg", dawn);
+    // At the pose reset the cast is invisible. Composite the morning cast with the cottage.
+    if (t >= DAWN_RESET && cast.parentNode !== dawnComposite) dawnComposite.append(cast);
+    if (t < DAWN_RESET && cast.parentNode === dawnComposite) frontRain.before(cast);
+    opacity("dawn-composite", dawn);
     opacity("night-foreground", 1 - dawn);
     opacity("morning-foreground", dawn);
     for (const id of ["rain-back", "rain-front", "eave-drips", "rain-ripples"]) opacity(id, wet * .66);
-    opacity("cast", t < 17.51 ? 1 - between(t, 16.53, 16.95) : Number(t >= 18.35));
+    opacity("cast", t < DAWN_RESET ? 1 - between(t, 16.53, DAWN_RESET) : between(t, DAWN_RESET, 17.38));
     for (const drop of rain) {
       const y = (drop.phase + t * drop.speed) % 827 - 55;
       drop.node.setAttribute("transform", translate(point(drop.x - y * .105, y)));
@@ -343,7 +384,7 @@
   function renderAt(time) {
     currentTime = clamp(time, 0, DURATION);
     camera(currentTime);
-    animateCast(currentTime, currentTime >= 17.51);
+    animateCast(currentTime, currentTime >= DAWN_RESET);
     atmosphere(currentTime);
     timeline.value = String(currentTime);
     currentTimeLabel.textContent = formatTime(currentTime);
@@ -354,8 +395,9 @@
     const icon = playButton.querySelector(".button-icon");
     const label = playButton.querySelector(".button-label");
     if (icon) icon.textContent = isPlaying ? "Ⅱ" : "▶";
-    if (label) label.textContent = isPlaying ? "暂停动画" : (currentTime >= DURATION ? "重新播放" : "播放动画");
-    playButton.setAttribute("aria-label", isPlaying ? "暂停动画" : "播放动画");
+    const name = isPlaying ? "暂停动画" : currentTime >= DURATION ? "重新播放" : "播放动画";
+    if (label) label.textContent = name;
+    playButton.setAttribute("aria-label", name);
   }
 
   function stop() {
@@ -404,10 +446,44 @@
   });
   restartButton.addEventListener("click", restart);
   timeline.addEventListener("input", () => {
-    stop();
     renderAt(Number(timeline.value));
+    stop();
   });
+  function updateFullscreenButton() {
+    const active = document.fullscreenElement === playerView || playerView.classList.contains("is-expanded");
+    const name = active ? "退出全屏" : "全屏播放";
+    fullscreenButton.setAttribute("aria-label", name);
+    fullscreenButton.title = name;
+    attr("fullscreen-icon", "d", active
+      ? "M2 7H7V2M16 7H11V2M11 16V11H16M7 16V11H2"
+      : "M7 2H2V7M11 2H16V7M16 11V16H11M7 16H2V11");
+  }
+  fullscreenButton.addEventListener("click", async () => {
+    if (playerView.classList.contains("is-expanded")) {
+      playerView.classList.remove("is-expanded");
+    } else if (document.fullscreenElement === playerView) {
+      await document.exitFullscreen();
+    } else {
+      if (document.fullscreenEnabled) {
+        try {
+          await playerView.requestFullscreen();
+        } catch {
+          playerView.classList.add("is-expanded");
+        }
+      } else {
+        playerView.classList.add("is-expanded");
+      }
+    }
+    updateFullscreenButton();
+  });
+  document.addEventListener("fullscreenchange", updateFullscreenButton);
   window.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && playerView.classList.contains("is-expanded")) {
+      playerView.classList.remove("is-expanded");
+      fullscreenButton.focus();
+      updateFullscreenButton();
+      return;
+    }
     const tag = event.target && event.target.tagName;
     if (event.code === "Space" && tag !== "INPUT" && tag !== "BUTTON") {
       event.preventDefault();
