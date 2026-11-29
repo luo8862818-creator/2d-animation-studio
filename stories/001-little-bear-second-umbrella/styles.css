@@ -47,23 +47,6 @@ h1 { margin: 0; color: #f7f0e4; font-size: clamp(25px,4vw,36px); font-weight: 65
   background: #263c55; box-shadow: 0 16px 42px rgba(0,0,0,.25);
 }
 .film-stage { display: block; width: 100%; height: 100%; background: #263c55; }
-.caption-wrap {
-  position: absolute; right: 0; bottom: 0; left: 0; display: flex; justify-content: center;
-  padding: 50px 24px 22px; pointer-events: none;
-  background: linear-gradient(transparent, rgba(15,25,39,.72));
-}
-.caption {
-  max-width: 88%; min-height: 1.5em; margin: 0; color: #fff8e9;
-  font-size: clamp(14px,1.65vw,20px); line-height: 1.5; font-weight: 550;
-  letter-spacing: 1.5px; text-align: center; text-shadow: 0 2px 10px rgba(13,24,39,.7);
-}
-.stage-stamp {
-  position: absolute; top: 16px; left: 17px; padding: 6px 9px;
-  border: 1px solid rgba(255,255,255,.23); border-radius: 5px;
-  color: rgba(255,255,255,.78); font-size: 8px; letter-spacing: 1.6px;
-  background: rgba(22,36,54,.25); backdrop-filter: blur(6px);
-}
-.stage-vignette { position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 90px rgba(10,20,33,.2); }
 .player-controls { gap: 22px; padding-top: 20px; }
 .control-buttons { gap: 10px; flex: 0 0 auto; }
 .primary-button, .icon-button {
@@ -86,7 +69,7 @@ h1 { margin: 0; color: #f7f0e4; font-size: clamp(25px,4vw,36px); font-weight: 65
 .timeline-area { flex: 1; min-width: 0; }
 .timeline { display: block; width: 100%; height: 18px; margin: 0; cursor: pointer; accent-color: #e9c98e; }
 .time-row { justify-content: space-between; margin-top: 3px; color: #8593a6; font-size: 9px; letter-spacing: 1.3px; font-variant-numeric: tabular-nums; }
-.time-row span:nth-child(2) { color: #64748a; font-size: 8px; letter-spacing: 1.4px; }
+.time-row > span:nth-child(2) { color: #64748a; font-size: 8px; letter-spacing: 1.4px; }
 .page-footer { justify-content: space-between; padding: 17px 4px 0; color: #65748a; font-size: 9px; letter-spacing: 1.6px; }
 button:focus-visible, input:focus-visible { outline: 2px solid #f1d29a; outline-offset: 3px; }
 @media (max-width: 720px) {
@@ -110,5 +93,3 @@ body.export-mode .app-shell { width: 1280px; margin: 0; padding: 0; }
 body.export-mode .topbar, body.export-mode .film-heading, body.export-mode .player-controls, body.export-mode .page-footer { display: none; }
 body.export-mode .film-card { padding: 0; border: 0; border-radius: 0; box-shadow: none; background: transparent; }
 body.export-mode .stage-frame { width: 1280px; height: 720px; border: 0; border-radius: 0; aspect-ratio: auto; box-shadow: none; }
-body.export-mode .caption-wrap { padding-bottom: 34px; }
-body.export-mode .stage-stamp, body.export-mode .stage-vignette { display: none; }
