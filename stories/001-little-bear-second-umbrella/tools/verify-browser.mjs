@@ -87,6 +87,7 @@ try {
       const alpha = Number($("cast").getAttribute("opacity"));
       const dawn = Number($("morning-bg").getAttribute("opacity"));
       const daylight = t >= 17.51;
+      if (daylight) check(alpha === Number(t >= 18.35), "dawn cut has no translucent cast", t, alpha);
       const blue = at("spare-umbrella");
       const yellow = at("yellow-umbrella");
       const note = daylight ? at("thank-note") : null;

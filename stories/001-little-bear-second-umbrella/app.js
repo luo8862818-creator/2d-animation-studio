@@ -322,7 +322,7 @@
     opacity("night-foreground", 1 - dawn);
     opacity("morning-foreground", dawn);
     for (const id of ["rain-back", "rain-front", "eave-drips", "rain-ripples"]) opacity(id, wet * .66);
-    opacity("cast", t < 17.51 ? 1 - between(t, 16.53, 16.95) : between(t, 18.32, 18.79));
+    opacity("cast", t < 17.51 ? 1 - between(t, 16.53, 16.95) : Number(t >= 18.35));
     for (const drop of rain) {
       const y = (drop.phase + t * drop.speed) % 827 - 55;
       drop.node.setAttribute("transform", translate(point(drop.x - y * .105, y)));
